@@ -13,7 +13,7 @@ import { formatDateTime, formatMoney } from './utils'
 const esc = (value: unknown) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-const PLUM = '#6236a3'
+const PLUM = '#3622a6'
 const INK = '#17121f'
 const MUTED = '#6d6879'
 
@@ -23,14 +23,14 @@ function layout({ preheader, heading, intro, body, cta }: { preheader: string; h
 <span style="display:none!important;opacity:0;color:transparent;max-height:0;overflow:hidden">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f8;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td align="center" style="padding:6px 0 22px;font-family:Georgia,'Times New Roman',serif;font-size:30px;letter-spacing:.02em;color:#6c6f79">marzeis</td></tr>
+<tr><td align="center" style="padding:6px 0 22px"><a href="${esc(absoluteUrl('/'))}"><img src="${esc(absoluteUrl('/brand/marzeis-logo-email.png'))}" width="240" alt="Marzeis — Beddings, Perfume, Chai" style="display:block;width:240px;max-width:70%;height:auto;border:0;font-family:Georgia,serif;font-size:28px;color:#3622a6"></a></td></tr>
 <tr><td style="background:#ffffff;border:1px solid #dccdf9;border-radius:22px;padding:34px 30px">
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.2;color:${INK}">${esc(heading)}</h1>
 <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:${MUTED}">${intro}</p>
 ${body ?? ''}
 ${cta ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:26px"><tr><td style="border-radius:999px;background:${PLUM}"><a href="${esc(cta.href)}" style="display:inline-block;padding:13px 26px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none">${esc(cta.label)}</a></td></tr></table>` : ''}
 </td></tr>
-<tr><td align="center" style="padding:20px 10px 0;font-size:12px;line-height:1.6;color:#878a95">Marzeis · Luxury bedding &amp; fine fragrance<br><a href="${esc(absoluteUrl('/'))}" style="color:#878a95">${esc(absoluteUrl('/').replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a></td></tr>
+<tr><td align="center" style="padding:20px 10px 0;font-size:12px;line-height:1.6;color:#878a95">Marzeis · Beddings, Perfume &amp; Chai<br><a href="${esc(absoluteUrl('/'))}" style="color:#878a95">${esc(absoluteUrl('/').replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a></td></tr>
 </table></td></tr></table></body></html>`
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { LogoStacked, Mark } from '@/components/brand/logo'
+import { LogoFull, Mark } from '@/components/brand/logo'
 import { LoginForm } from '@/components/admin/login-form'
 import { SilkShader } from '@/components/store/silk-shader'
 import { getCurrentUser } from '@/lib/auth'
@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: SearchParams) {
           <SilkShader tone="silver" className="absolute inset-0" />
           <div className="absolute inset-0 bg-[radial-gradient(85%_75%_at_0%_100%,rgba(244,245,248,0.94),rgba(244,245,248,0.5)_45%,transparent_72%)]" />
           <div className="relative flex h-full flex-col justify-between p-12">
-            <LogoStacked tone="ink" className="h-24 w-auto self-start" />
+            <LogoFull tone="ink" className="h-20 w-auto self-start" />
             <div>
               <p className="font-display max-w-md text-4xl leading-tight">
                 <span className="text-chrome-dark">
