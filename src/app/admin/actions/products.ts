@@ -7,7 +7,7 @@ import { db } from '@/db'
 import { productMedia, products, productVariants } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
-import { deleteBlobs, isAllowedMediaUrl } from '@/lib/blob'
+import { deleteMedia, isAllowedMediaUrl } from '@/lib/media-store'
 import { slugify } from '@/lib/utils'
 
 export type ActionResult = { ok: true; id: string; message?: string } | { ok: false; error: string }
@@ -162,7 +162,7 @@ export async function saveProduct(payload: ProductPayload): Promise<ActionResult
     const [first, ...rest] = statements
     await db.batch([first, ...rest])
 
-    await deleteBlobs(removedMedia)
+    await deleteMedia(removedMedia)
     await logActivity(user, input.id ? 'updated' : 'created', 'product', id, `${input.id ? 'Updated' : 'Created'} “${input.name}”`)
     refreshStorefront()
     return { ok: true, id, message: input.id ? 'Product saved' : 'Product created' }
@@ -177,7 +177,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   const existing = await db.query.products.findFirst({ where: eq(products.id, id), with: { media: true } })
   if (!existing) return { ok: false, error: 'Product not found.' }
   await db.delete(products).where(eq(products.id, id))
-  await deleteBlobs(existing.media.flatMap((m) => [m.url, m.posterUrl]))
+  await deleteMedia(existing.media.flatMap((m) => [m.url, m.posterUrl]))
   await logActivity(user, 'deleted', 'product', id, `Deleted “${existing.name}”`)
   refreshStorefront()
   return { ok: true, id, message: 'Product deleted' }

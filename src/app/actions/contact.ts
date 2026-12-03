@@ -1,8 +1,10 @@
 'use server'
 
+import { after } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/db'
 import { messages } from '@/db/schema'
+import { notifyContactMessage } from '@/lib/notifications'
 
 export type ContactState = { ok: boolean; message: string } | null
 
@@ -29,13 +31,17 @@ export async function sendMessage(_prev: ContactState, formData: FormData): Prom
   }
 
   try {
-    await db.insert(messages).values({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      phone: parsed.data.phone ?? null,
-      subject: parsed.data.subject ?? '',
-      message: parsed.data.message,
-    })
+    const [saved] = await db
+      .insert(messages)
+      .values({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone ?? null,
+        subject: parsed.data.subject ?? '',
+        message: parsed.data.message,
+      })
+      .returning()
+    if (saved) after(() => notifyContactMessage(saved))
     return { ok: true, message: 'Thank you — your message has reached the atelier. We reply within one business day.' }
   } catch (error) {
     console.error('[contact]', error)

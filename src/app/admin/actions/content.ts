@@ -6,7 +6,7 @@ import { db } from '@/db'
 import { contentBlocks } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
-import { isAllowedMediaUrl } from '@/lib/blob'
+import { isAllowedMediaUrl } from '@/lib/media-store'
 import { PAGE_KEYS } from '@/lib/content-defaults'
 import type { ActionResult } from './products'
 

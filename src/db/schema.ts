@@ -26,6 +26,7 @@ export const orderStatusEnum = pgEnum('order_status', [
   'failed',
 ])
 export const postStatusEnum = pgEnum('post_status', ['draft', 'published'])
+export const discountTypeEnum = pgEnum('discount_type', ['percent', 'fixed', 'free_shipping'])
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -176,6 +177,9 @@ export const orders = pgTable(
     deliveryMethod: text('delivery_method').notNull(),
     items: jsonb('items').$type<OrderItem[]>().notNull(),
     subtotal: integer('subtotal').notNull(),
+    /** Code applied at checkout (upper-case) and the amount it took off the subtotal, in minor units. */
+    discountCode: text('discount_code'),
+    discount: integer('discount').notNull().default(0),
     shippingFee: integer('shipping_fee').notNull().default(0),
     total: integer('total').notNull(),
     currency: text('currency').notNull().default('NGN'),
@@ -189,6 +193,25 @@ export const orders = pgTable(
   },
   (t) => [index('orders_status_idx').on(t.status), index('orders_email_idx').on(t.email)],
 )
+
+/**
+ * Discount codes. `value` is a percentage (1–100) for `percent`, minor units for `fixed`, and unused
+ * for `free_shipping`. `usedCount` counts paid orders only (see commitStock / restock in lib/orders.ts).
+ */
+export const discountCodes = pgTable('discount_codes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  description: text('description').notNull().default(''),
+  type: discountTypeEnum('type').notNull(),
+  value: integer('value').notNull().default(0),
+  minSubtotal: integer('min_subtotal').notNull().default(0),
+  maxUses: integer('max_uses'),
+  usedCount: integer('used_count').notNull().default(0),
+  startsAt: timestamp('starts_at', { withTimezone: true }),
+  endsAt: timestamp('ends_at', { withTimezone: true }),
+  active: boolean('active').notNull().default(true),
+  ...timestamps,
+})
 
 /** Key/value store for editable site content & settings. */
 export const contentBlocks = pgTable('content_blocks', {
@@ -274,3 +297,4 @@ export type Post = typeof posts.$inferSelect
 export type Subscriber = typeof subscribers.$inferSelect
 export type Message = typeof messages.$inferSelect
 export type Activity = typeof activity.$inferSelect
+export type DiscountCode = typeof discountCodes.$inferSelect

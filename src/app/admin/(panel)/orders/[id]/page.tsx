@@ -75,6 +75,12 @@ export default async function OrderPage({ params }: Params) {
                 <dt className="text-silver-700">Subtotal</dt>
                 <dd className="tabular-nums">{formatMoney(order.subtotal, order.currency)}</dd>
               </div>
+              {order.discount > 0 && (
+                <div className="flex justify-between text-plum-700">
+                  <dt>Discount{order.discountCode ? ` · ${order.discountCode}` : ''}</dt>
+                  <dd className="tabular-nums">−{formatMoney(order.discount, order.currency)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="text-silver-700">{order.deliveryMethod}</dt>
                 <dd className="tabular-nums">{order.shippingFee ? formatMoney(order.shippingFee, order.currency) : 'Complimentary'}</dd>

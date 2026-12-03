@@ -1,9 +1,11 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { after, NextResponse, type NextRequest } from 'next/server'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db'
-import { orders } from '@/db/schema'
+import { orders, type Order } from '@/db/schema'
 import { getSettings } from '@/lib/content'
+import { evaluateDiscount } from '@/lib/discounts'
+import { notifyOrderReserved } from '@/lib/notifications'
 import { newReference, orderSummaryText, priceCart, shippingFor } from '@/lib/orders'
 import { initializeTransaction, paystackEnabled } from '@/lib/paystack'
 import { formatMoney, whatsappLink } from '@/lib/utils'
@@ -29,6 +31,7 @@ const schema = z.object({
   }),
   deliveryMethod: z.string().min(1).max(40),
   channel: z.enum(['paystack', 'whatsapp']).default('paystack'),
+  discountCode: z.string().trim().max(40).optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -45,7 +48,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: issues[0] ?? 'Your bag is empty.', issues }, { status: 409 })
   }
 
-  const shipping = shippingFor(settings, input.deliveryMethod, subtotal)
+  let discount = { code: null as string | null, amount: 0, freeShipping: false }
+  if (input.discountCode) {
+    const applied = await evaluateDiscount(input.discountCode, subtotal, settings.currency)
+    if (!applied.ok) return NextResponse.json({ error: applied.error, field: 'discount' }, { status: 409 })
+    discount = { code: applied.discount.code, amount: applied.discount.amount, freeShipping: applied.discount.freeShipping }
+  }
+
+  const shipping = shippingFor(settings, input.deliveryMethod, subtotal, discount.freeShipping)
   if (!shipping) return NextResponse.json({ error: 'Please choose a delivery method.' }, { status: 400 })
   const needsAddress = shipping.method.id !== 'pickup'
   if (needsAddress && (!input.address.line1 || !input.address.city || !input.address.state)) {
@@ -59,13 +69,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'WhatsApp ordering is not available right now.' }, { status: 503 })
   }
 
-  const total = subtotal + shipping.fee
+  const total = subtotal - discount.amount + shipping.fee
+  if (input.channel === 'paystack' && total < 10000) {
+    // Paystack can't charge (almost) nothing — e.g. a 100% code with free delivery.
+    return NextResponse.json({ error: 'This order total is too small to pay by card. Please order via WhatsApp instead.' }, { status: 400 })
+  }
   const currency = settings.currency
   let reference = newReference()
+  let order: Order | undefined
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      await db.insert(orders).values({
+      ;[order] = await db.insert(orders).values({
         reference,
         email: input.customer.email.toLowerCase(),
         customerName: input.customer.name,
@@ -81,12 +96,14 @@ export async function POST(request: NextRequest) {
         deliveryMethod: shipping.method.label,
         items: lines,
         subtotal,
+        discountCode: discount.code,
+        discount: discount.amount,
         shippingFee: shipping.fee,
         total,
         currency,
         status: 'pending',
         channel: input.channel,
-      })
+      }).returning()
       break
     } catch (error) {
       if (attempt === 2) throw error
@@ -96,9 +113,11 @@ export async function POST(request: NextRequest) {
 
   if (input.channel === 'whatsapp') {
     const text = orderSummaryText(
-      { reference, items: lines, total, currency, customerName: input.customer.name, deliveryMethod: shipping.method.label },
+      { reference, items: lines, total, currency, customerName: input.customer.name, deliveryMethod: shipping.method.label, discount: discount.amount, discountCode: discount.code },
       (n) => formatMoney(n, currency),
     )
+    const reserved = order
+    if (reserved) after(() => notifyOrderReserved(reserved))
     return NextResponse.json({ reference, whatsappUrl: whatsappLink(settings.whatsappNumber, text) })
   }
 
@@ -116,6 +135,7 @@ export async function POST(request: NextRequest) {
           { display_name: 'Customer', variable_name: 'customer_name', value: input.customer.name },
           { display_name: 'Phone', variable_name: 'phone', value: input.customer.phone },
           { display_name: 'Items', variable_name: 'items', value: lines.map((l) => `${l.quantity}× ${l.name}${l.variantName ? ` (${l.variantName})` : ''}`).join(', ') },
+          ...(discount.code ? [{ display_name: 'Discount', variable_name: 'discount', value: `${discount.code} (−${formatMoney(discount.amount, currency)})` }] : []),
         ],
       },
     })

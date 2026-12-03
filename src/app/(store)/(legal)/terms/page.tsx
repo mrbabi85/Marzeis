@@ -3,7 +3,7 @@ import { ProsePage } from '@/components/store/prose-page'
 import { getPage } from '@/lib/content'
 import { extractHeadings, renderMarkdown } from '@/lib/markdown'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage('terms')

@@ -5,7 +5,7 @@ import { ShopExplorer } from '@/components/store/shop-explorer'
 import { getCatalog, getCategories } from '@/lib/queries'
 import { breadcrumbLd, itemListLd } from '@/lib/seo'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Shop the Collection — Luxury Bedding & Perfume',

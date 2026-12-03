@@ -15,7 +15,7 @@ import { getCatalog, getProductBySlug, relatedProducts, type ProductFull } from 
 import { breadcrumbLd, productLd } from '@/lib/seo'
 import { formatMoney, pad2, plainText, truncate } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamicParams = true
 
 type Params = { params: Promise<{ slug: string }> }

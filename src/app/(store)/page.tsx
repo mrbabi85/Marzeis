@@ -18,7 +18,7 @@ import { getCatalog, getPublishedPosts } from '@/lib/queries'
 import { organizationLd, websiteLd } from '@/lib/seo'
 import { formatDate, pad2 } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },

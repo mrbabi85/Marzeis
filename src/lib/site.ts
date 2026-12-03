@@ -5,7 +5,8 @@ export const siteUrl = (() => {
   if (production) return `https://${production}`
   const preview = process.env.VERCEL_URL
   if (preview) return `https://${preview}`
-  return 'http://localhost:3000'
+  // Hostinger: fall back to the real domain so links, emails and the sitemap never point at localhost.
+  return process.env.NODE_ENV === 'production' ? 'https://marzeis.com' : 'http://localhost:3000'
 })()
 
 export function absoluteUrl(path = '/') {

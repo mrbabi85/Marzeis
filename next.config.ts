@@ -16,9 +16,7 @@ const nextConfig: NextConfig = {
     qualities: [60, 75, 85],
     deviceSizes: [420, 640, 828, 1080, 1280, 1600, 2048],
     imageSizes: [48, 96, 160, 256, 384],
-    remotePatterns: [
-      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
-    ],
+    // All media is served from this site (/seed/… bundled, /media/… uploaded), so no remote hosts.
   },
   async headers() {
     return [

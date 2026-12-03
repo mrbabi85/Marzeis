@@ -139,6 +139,12 @@ export default async function SuccessPage({ searchParams }: SearchParams) {
                 <dt className="text-muted">Subtotal</dt>
                 <dd className="tabular-nums">{formatMoney(order.subtotal, currency)}</dd>
               </div>
+              {order.discount > 0 && (
+                <div className="flex justify-between text-plum-700">
+                  <dt>Discount{order.discountCode ? ` · ${order.discountCode}` : ''}</dt>
+                  <dd className="tabular-nums">−{formatMoney(order.discount, currency)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="text-muted">{order.deliveryMethod}</dt>
                 <dd className="tabular-nums">{order.shippingFee ? formatMoney(order.shippingFee, currency) : 'Complimentary'}</dd>

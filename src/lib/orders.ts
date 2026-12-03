@@ -1,10 +1,12 @@
 import 'server-only'
 import { randomBytes } from 'node:crypto'
+import { after } from 'next/server'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { db } from '@/db'
-import { orders, productVariants, products, type Order, type OrderItem } from '@/db/schema'
+import { discountCodes, orders, productVariants, products, type Order, type OrderItem } from '@/db/schema'
 import type { Settings } from './content-defaults'
+import { notifyOrderPaid } from './notifications'
 import type { PaystackTransaction } from './paystack'
 
 export type CartRequestItem = { productId: string; variantId: string | null; quantity: number }
@@ -68,10 +70,10 @@ export async function priceCart(items: CartRequestItem[]) {
   return { lines, subtotal, issues }
 }
 
-export function shippingFor(settings: Settings, methodId: string, subtotal: number) {
+export function shippingFor(settings: Settings, methodId: string, subtotal: number, freeShipping = false) {
   const method = settings.delivery.find((m) => m.id === methodId && m.enabled)
   if (!method) return null
-  const free = settings.freeShippingThreshold > 0 && subtotal >= settings.freeShippingThreshold
+  const free = freeShipping || (settings.freeShippingThreshold > 0 && subtotal >= settings.freeShippingThreshold)
   return { method, fee: free ? 0 : method.fee }
 }
 
@@ -105,7 +107,10 @@ export async function finalizePaidOrder(reference: string, tx: Pick<PaystackTran
   if (!paid) return getOrderByReference(reference)
 
   await commitStock(paid)
-  return { ...paid, stockCommitted: true }
+  const confirmed = { ...paid, stockCommitted: true }
+  // Only the caller that won the conditional UPDATE gets here, so the receipt is sent exactly once.
+  after(() => notifyOrderPaid(confirmed))
+  return confirmed
 }
 
 export async function commitStock(order: Order) {
@@ -121,11 +126,17 @@ export async function commitStock(order: Order) {
       : [productUpdate]
   })
   const mark = db.update(orders).set({ stockCommitted: true }).where(eq(orders.id, order.id))
+  // A discount code counts as used once its order is paid (and is released again by restock).
+  if (order.discountCode) statements.push(db.update(discountCodes).set({ usedCount: sql`${discountCodes.usedCount} + 1` }).where(eq(discountCodes.code, order.discountCode)))
   // One HTTP round-trip, executed as a single transaction.
   await db.batch([mark, ...statements])
 }
 
-export function orderSummaryText(order: Pick<Order, 'reference' | 'items' | 'total' | 'currency' | 'customerName' | 'deliveryMethod'>, format: (n: number) => string) {
+export function orderSummaryText(
+  order: Pick<Order, 'reference' | 'items' | 'total' | 'currency' | 'customerName' | 'deliveryMethod' | 'discount' | 'discountCode'>,
+  format: (n: number) => string,
+) {
   const lines = order.items.map((i) => `• ${i.quantity} × ${i.name}${i.variantName ? ` (${i.variantName})` : ''} — ${format(i.unitPrice * i.quantity)}`)
-  return [`Hello Marzeis — I'd like to complete order ${order.reference}.`, '', ...lines, '', `Delivery: ${order.deliveryMethod}`, `Total: ${format(order.total)}`, '', `Name: ${order.customerName}`].join('\n')
+  const discount = order.discount ? [`Discount${order.discountCode ? ` (${order.discountCode})` : ''}: −${format(order.discount)}`] : []
+  return [`Hello Marzeis — I'd like to complete order ${order.reference}.`, '', ...lines, '', ...discount, `Delivery: ${order.deliveryMethod}`, `Total: ${format(order.total)}`, '', `Name: ${order.customerName}`].join('\n')
 }

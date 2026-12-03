@@ -6,7 +6,7 @@ import { db } from '@/db'
 import { categories } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
-import { deleteBlobs, isAllowedMediaUrl } from '@/lib/blob'
+import { deleteMedia, isAllowedMediaUrl } from '@/lib/media-store'
 import type { ActionResult } from './products'
 
 const RESERVED = new Set(['bedding', 'perfume', 'all', 'new'])
@@ -48,7 +48,7 @@ export async function saveCategory(payload: CategoryPayload): Promise<ActionResu
     const [previous] = await db.select({ imageUrl: categories.imageUrl }).from(categories).where(eq(categories.id, input.id))
     const [row] = await db.update(categories).set(values).where(eq(categories.id, input.id)).returning({ id: categories.id })
     if (!row) return { ok: false, error: 'Category not found.' }
-    if (previous?.imageUrl && previous.imageUrl !== input.imageUrl) await deleteBlobs([previous.imageUrl])
+    if (previous?.imageUrl && previous.imageUrl !== input.imageUrl) await deleteMedia([previous.imageUrl])
     await logActivity(user, 'updated', 'category', row.id, `Updated category “${input.name}”`)
     refreshStorefront()
     return { ok: true, id: row.id, message: 'Category saved' }
@@ -64,7 +64,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   const user = await requireUser(['admin', 'staff'])
   const [row] = await db.delete(categories).where(eq(categories.id, id)).returning({ name: categories.name, imageUrl: categories.imageUrl })
   if (!row) return { ok: false, error: 'Category not found.' }
-  await deleteBlobs([row.imageUrl])
+  await deleteMedia([row.imageUrl])
   await logActivity(user, 'deleted', 'category', id, `Deleted category “${row.name}” (its products are now uncategorised)`)
   refreshStorefront()
   return { ok: true, id, message: 'Category deleted' }

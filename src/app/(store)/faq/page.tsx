@@ -7,7 +7,7 @@ import { getFaq, getSettings } from '@/lib/content'
 import { faqLd } from '@/lib/seo'
 import { whatsappLink } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions',

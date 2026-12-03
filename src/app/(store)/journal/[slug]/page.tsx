@@ -10,7 +10,7 @@ import { getPostBySlug, getPublishedPosts } from '@/lib/queries'
 import { articleLd, breadcrumbLd } from '@/lib/seo'
 import { formatDate, plainText } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 export const dynamicParams = true
 
 type Params = { params: Promise<{ slug: string }> }

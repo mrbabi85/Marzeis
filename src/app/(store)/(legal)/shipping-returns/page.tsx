@@ -5,7 +5,7 @@ import { IconArrowRight } from '@/components/ui/icons'
 import { getPage } from '@/lib/content'
 import { extractHeadings, renderMarkdown } from '@/lib/markdown'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage('shipping-returns')

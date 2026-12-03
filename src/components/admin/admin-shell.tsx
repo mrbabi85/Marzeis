@@ -12,6 +12,7 @@ import {
   IconBox,
   IconExternal,
   IconFile,
+  IconGift,
   IconGrid,
   IconHome,
   IconInbox,
@@ -65,6 +66,7 @@ export function AdminShell({
       label: 'Customers',
       items: [
         { href: '/admin/orders', label: 'Orders', icon: IconBag, roles: ['admin'], badge: counts.pendingOrders },
+        { href: '/admin/discounts', label: 'Discount codes', icon: IconGift, roles: ['admin'] },
         { href: '/admin/messages', label: 'Messages', icon: IconInbox, badge: counts.messages },
         { href: '/admin/subscribers', label: 'Subscribers', icon: IconMail, roles: ['admin'] },
       ],

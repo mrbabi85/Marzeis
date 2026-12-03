@@ -102,6 +102,12 @@ export default async function TrackOrderPage({ searchParams }: SearchParams) {
                   </li>
                 ))}
               </ul>
+              {order.discount > 0 && (
+                <div className="flex justify-between border-t border-mist pt-4 text-sm text-plum-700">
+                  <span>Discount{order.discountCode ? ` · ${order.discountCode}` : ''}</span>
+                  <span className="tabular-nums">−{formatMoney(order.discount, order.currency)}</span>
+                </div>
+              )}
               <div className="flex items-baseline justify-between border-t border-mist pt-5">
                 <span className="eyebrow text-muted">Total · {order.deliveryMethod}</span>
                 <span className="font-display text-2xl tabular-nums">{formatMoney(order.total, order.currency)}</span>

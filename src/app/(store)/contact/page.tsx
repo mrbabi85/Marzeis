@@ -6,7 +6,7 @@ import { renderEmphasis } from '@/components/ui/rich'
 import { getPage, getSettings } from '@/lib/content'
 import { whatsappLink } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage('contact')

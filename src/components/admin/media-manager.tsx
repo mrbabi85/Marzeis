@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { upload } from '@vercel/blob/client'
 import { useToast } from '@/components/admin/toast'
 import { IconArrowLeft, IconArrowRight, IconStar, IconTrash, IconUpload, IconVideo } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
@@ -30,6 +29,58 @@ function readImage(url: string): Promise<{ width: number; height: number }> {
     img.onerror = () => resolve({ width: 0, height: 0 })
     img.src = url
   })
+}
+
+const ENDPOINT = '/api/admin/media'
+
+async function readJson<T>(res: Response): Promise<T & { error?: string; received?: number }> {
+  return (await res.json().catch(() => ({ error: `Upload failed (${res.status})` }))) as T & { error?: string; received?: number }
+}
+
+/**
+ * Sends a file to the store's own media folder in pieces (see app/api/admin/media/route.ts), so
+ * large videos never exceed the host's request-size limit. Each piece is retried up to 4 times,
+ * resuming from whatever the server confirms it already holds.
+ */
+async function uploadToStore(file: Blob, name: string, folder: string, onProgress?: (pct: number) => void): Promise<{ url: string; type: 'image' | 'video' }> {
+  const start = await fetch(`${ENDPOINT}?action=start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ folder, name, type: file.type, size: file.size }),
+  })
+  const session = await readJson<{ id: string; chunkSize: number }>(start)
+  if (!start.ok || !session.id) throw new Error(session.error ?? 'Upload could not start')
+
+  let offset = 0
+  let failures = 0
+  while (offset < file.size) {
+    const piece = file.slice(offset, offset + session.chunkSize)
+    try {
+      const res = await fetch(`${ENDPOINT}?id=${session.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/octet-stream', 'x-upload-offset': String(offset) },
+        body: piece,
+      })
+      const data = await readJson<{ received: number }>(res)
+      if (res.ok || res.status === 409) {
+        if (typeof data.received !== 'number') throw new Error(data.error ?? 'Upload failed')
+        offset = data.received
+        failures = 0
+        onProgress?.((offset / file.size) * 100)
+        continue
+      }
+      if (res.status < 500) throw Object.assign(new Error(data.error ?? 'Upload failed'), { fatal: true })
+      throw new Error(data.error ?? 'Upload failed')
+    } catch (error) {
+      if ((error as { fatal?: boolean }).fatal || ++failures > 4) throw error
+      await new Promise((r) => setTimeout(r, 800 * failures))
+    }
+  }
+
+  const done = await fetch(`${ENDPOINT}?action=complete&id=${session.id}`, { method: 'POST' })
+  const result = await readJson<{ url: string; type: 'image' | 'video' }>(done)
+  if (!done.ok || !result.url) throw new Error(result.error ?? 'Upload could not be finished')
+  return { url: result.url, type: result.type }
 }
 
 /** Reads a video's dimensions and grabs a frame to use as its poster image. */
@@ -105,22 +156,14 @@ export function MediaManager({
     setMedia((list) => (single ? [draft] : [...list, draft]))
 
     try {
-      const base = file.name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'media'
-      const ext = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase()
       const meta = isVideo ? await readVideo(local) : { ...(await readImage(local)), poster: null }
-      const blob = await upload(`${folder}/${base}.${ext}`, file, {
-        access: 'public',
-        handleUploadUrl: '/api/admin/upload',
-        contentType: file.type,
-        multipart: file.size > 12 * 1024 * 1024,
-        onUploadProgress: ({ percentage }) => patch(key, { progress: Math.min(99, Math.round(percentage)) }),
-      })
+      const stored = await uploadToStore(file, file.name, folder, (pct) => patch(key, { progress: Math.min(99, Math.round(pct)) }))
       let posterUrl: string | null = null
       if (meta.poster) {
-        const poster = await upload(`${folder}/${base}-poster.jpg`, meta.poster, { access: 'public', handleUploadUrl: '/api/admin/upload', contentType: 'image/jpeg' })
-        posterUrl = poster.url
+        const base = file.name.replace(/\.[^.]+$/, '')
+        posterUrl = (await uploadToStore(meta.poster, `${base}-poster.jpg`, folder)).url
       }
-      patch(key, { url: blob.url, posterUrl, width: meta.width || null, height: meta.height || null, progress: undefined })
+      patch(key, { url: stored.url, type: stored.type, posterUrl, width: meta.width || null, height: meta.height || null, progress: undefined })
       window.setTimeout(() => URL.revokeObjectURL(local), 5000)
     } catch (error) {
       patch(key, { error: (error as Error).message || 'Upload failed', progress: undefined })

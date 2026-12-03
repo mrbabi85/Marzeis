@@ -9,7 +9,7 @@ import { getHomeContent, getPage } from '@/lib/content'
 import { renderMarkdown } from '@/lib/markdown'
 import { pad2 } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage('about')

@@ -38,6 +38,7 @@ function loadPaystack(): Promise<PaystackPopCtor> {
 }
 
 type Fields = { email: string; name: string; phone: string; line1: string; line2: string; city: string; state: string; notes: string }
+type AppliedCode = { code: string; label: string; amount: number; freeShipping: boolean }
 const EMPTY: Fields = { email: '', name: '', phone: '', line1: '', line2: '', city: '', state: 'FCT — Abuja', notes: '' }
 
 export function CheckoutForm({
@@ -63,6 +64,44 @@ export function CheckoutForm({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'redirecting'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
+  const [codeInput, setCodeInput] = useState('')
+  const [applied, setApplied] = useState<AppliedCode | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const [applying, setApplying] = useState(false)
+
+  const cartItems = useMemo(() => lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })), [lines])
+
+  async function applyCode(code: string) {
+    if (!code.trim() || !cartItems.length) return
+    setApplying(true)
+    setCodeError(null)
+    try {
+      const res = await fetch('/api/checkout/discount', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, items: cartItems }),
+      })
+      const data = (await res.json()) as AppliedCode & { error?: string }
+      if (!res.ok) {
+        setApplied(null)
+        setCodeError(data.error ?? 'That code isn’t valid.')
+      } else {
+        setApplied(data)
+        setCodeInput(data.code)
+      }
+    } catch {
+      setCodeError('We couldn’t check that code. Please try again.')
+    } finally {
+      setApplying(false)
+    }
+  }
+
+  // Percentage codes depend on the subtotal, so re-check if the bag changes.
+  const appliedCode = applied?.code
+  useEffect(() => {
+    if (appliedCode) void applyCode(appliedCode)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal])
 
   useEffect(() => {
     try {
@@ -83,9 +122,10 @@ export function CheckoutForm({
   }
 
   const selected = methods.find((m) => m.id === method)
-  const free = freeShippingThreshold > 0 && subtotal >= freeShippingThreshold
+  const discount = applied ? Math.min(applied.amount, subtotal) : 0
+  const free = Boolean(applied?.freeShipping) || (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold)
   const shipping = selected ? (free ? 0 : selected.fee) : 0
-  const total = subtotal + shipping
+  const total = subtotal - discount + shipping
   const pickup = method === 'pickup'
   const busy = status !== 'idle'
 
@@ -108,15 +148,20 @@ export function CheckoutForm({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
+          items: cartItems,
           customer: { email: fields.email, name: fields.name, phone: fields.phone },
           address: { line1: fields.line1, line2: fields.line2, city: fields.city, state: fields.state, notes: fields.notes },
           deliveryMethod: method,
           channel,
+          ...(applied ? { discountCode: applied.code } : {}),
         }),
       })
-      const data = (await res.json()) as { error?: string; reference?: string; accessCode?: string; authorizationUrl?: string; whatsappUrl?: string }
+      const data = (await res.json()) as { error?: string; field?: string; reference?: string; accessCode?: string; authorizationUrl?: string; whatsappUrl?: string }
       if (!res.ok || !data.reference) {
+        if (data.field === 'discount') {
+          setApplied(null)
+          setCodeError(data.error ?? null)
+        }
         setError(data.error ?? 'Something went wrong. Please try again.')
         setStatus('idle')
         return
@@ -305,11 +350,63 @@ export function CheckoutForm({
               </li>
             ))}
           </ul>
-          <dl className="mt-6 space-y-2.5 border-t border-mist pt-5 text-sm">
+          <div className="mt-6 border-t border-mist pt-5">
+            {applied ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-plum-50 px-4 py-3 text-sm ring-1 ring-plum-200">
+                <span className="min-w-0">
+                  <span className="font-medium tracking-wide">{applied.code}</span>
+                  <span className="text-muted"> · {applied.label}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApplied(null)
+                    setCodeInput('')
+                    setCodeError(null)
+                  }}
+                  className="shrink-0 text-xs text-plum-700 underline-offset-2 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  className="input min-w-0 flex-1 uppercase placeholder:normal-case"
+                  placeholder="Discount code"
+                  aria-label="Discount code"
+                  autoComplete="off"
+                  value={codeInput}
+                  onChange={(e) => setCodeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void applyCode(codeInput)
+                    }
+                  }}
+                />
+                <button type="button" onClick={() => void applyCode(codeInput)} disabled={applying || !codeInput.trim()} className="btn btn-chrome shrink-0">
+                  <span>{applying ? 'Checking…' : 'Apply'}</span>
+                </button>
+              </div>
+            )}
+            {codeError && (
+              <p role="alert" className="mt-2 text-xs text-rose-700">
+                {codeError}
+              </p>
+            )}
+          </div>
+          <dl className="mt-5 space-y-2.5 border-t border-mist pt-5 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">Subtotal</dt>
               <dd className="tabular-nums">{formatMoney(subtotal, currency)}</dd>
             </div>
+            {discount > 0 && applied && (
+              <div className="flex justify-between text-plum-700">
+                <dt>Discount · {applied.code}</dt>
+                <dd className="tabular-nums">−{formatMoney(discount, currency)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-muted">Delivery{selected ? ` · ${selected.label}` : ''}</dt>
               <dd className="tabular-nums">{shipping === 0 ? 'Complimentary' : formatMoney(shipping, currency)}</dd>

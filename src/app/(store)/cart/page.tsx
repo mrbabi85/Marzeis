@@ -4,7 +4,7 @@ import { CartView } from '@/components/store/cart-view'
 import { ProductCard } from '@/components/store/product-card'
 import { getCatalog } from '@/lib/queries'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Your Bag',

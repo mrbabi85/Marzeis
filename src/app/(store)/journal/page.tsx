@@ -7,7 +7,7 @@ import { IconArrowUpRight } from '@/components/ui/icons'
 import { getPublishedPosts } from '@/lib/queries'
 import { formatDate } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'The Journal — Notes on the Art of Rest',

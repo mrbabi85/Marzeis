@@ -6,7 +6,7 @@ import { db } from '@/db'
 import { posts } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
-import { deleteBlobs, isAllowedMediaUrl } from '@/lib/blob'
+import { deleteMedia, isAllowedMediaUrl } from '@/lib/media-store'
 import type { ActionResult } from './products'
 
 const schema = z.object({
@@ -62,7 +62,7 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
       .update(posts)
       .set({ ...base, publishedAt: input.status === 'published' ? (previous.publishedAt ?? new Date()) : previous.publishedAt })
       .where(eq(posts.id, input.id))
-    if (previous.coverUrl && previous.coverUrl !== input.coverUrl) await deleteBlobs([previous.coverUrl])
+    if (previous.coverUrl && previous.coverUrl !== input.coverUrl) await deleteMedia([previous.coverUrl])
     await logActivity(user, 'updated', 'post', input.id, `Updated journal story “${input.title}”`)
     refreshStorefront()
     return { ok: true, id: input.id, message: input.status === 'published' ? 'Story published' : 'Draft saved' }
@@ -81,7 +81,7 @@ export async function deletePost(id: string): Promise<ActionResult> {
   const user = await requireUser(['admin', 'staff'])
   const [row] = await db.delete(posts).where(eq(posts.id, id)).returning({ title: posts.title, coverUrl: posts.coverUrl })
   if (!row) return { ok: false, error: 'Story not found.' }
-  await deleteBlobs([row.coverUrl])
+  await deleteMedia([row.coverUrl])
   await logActivity(user, 'deleted', 'post', id, `Deleted journal story “${row.title}”`)
   refreshStorefront()
   return { ok: true, id, message: 'Story deleted' }
