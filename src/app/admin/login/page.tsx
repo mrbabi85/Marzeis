@@ -4,14 +4,16 @@ import { LogoStacked, Mark } from '@/components/brand/logo'
 import { LoginForm } from '@/components/admin/login-form'
 import { SilkShader } from '@/components/store/silk-shader'
 import { getCurrentUser } from '@/lib/auth'
+import { signInProblems } from '@/lib/diagnostics'
 
 export const metadata: Metadata = { title: 'Sign in' }
+export const dynamic = 'force-dynamic'
 
 type SearchParams = { searchParams: Promise<{ next?: string }> }
 
 export default async function LoginPage({ searchParams }: SearchParams) {
-  const [user, { next = '/admin' }] = await Promise.all([getCurrentUser(), searchParams])
-  if (user) redirect('/admin')
+  const [user, { next = '/admin' }, problems] = await Promise.all([getCurrentUser().catch(() => null), searchParams, signInProblems()])
+  if (user && problems.length === 0) redirect('/admin')
 
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.1fr_1fr]">
@@ -40,11 +42,24 @@ export default async function LoginPage({ searchParams }: SearchParams) {
           <p className="eyebrow mt-8 text-plum-700">Staff access</p>
           <h1 className="font-display mt-4 text-5xl leading-none">Welcome back</h1>
           <p className="mt-3 text-sm text-silver-700">Sign in to manage the Marzeis atelier.</p>
+          {problems.length > 0 && (
+            <div role="alert" className="mt-8 rounded-2xl bg-amber-50 px-4 py-4 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200">
+              <p className="font-medium">Sign-in won’t work until this is fixed:</p>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                {problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-amber-800">
+                Full status: <a href="/api/health" className="underline underline-offset-2">/api/health</a>
+              </p>
+            </div>
+          )}
           <div className="mt-10">
             <LoginForm next={next} />
           </div>
           <p className="mt-10 text-xs leading-relaxed text-silver-600">
-            Forgotten your password? Ask an administrator to reset it from the Team page.
+            Forgotten your password? Ask an administrator to reset it from the Team page, or run npm run admin:password from the project folder.
           </p>
         </div>
       </div>

@@ -2,25 +2,12 @@ import { NextResponse } from 'next/server'
 import { count, eq, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { discountCodes, products } from '@/db/schema'
+import { describeDbError as describe } from '@/lib/diagnostics'
 import { mailEnabled } from '@/lib/mail'
 import { storageStatus } from '@/lib/media-store'
 import { paystackMode } from '@/lib/paystack'
 
 export const dynamic = 'force-dynamic'
-
-/** Postgres error codes worth naming; anything else is reported by code only. */
-const DB_ERRORS: Record<string, string> = {
-  '28P01': 'wrong database password',
-  '3D000': 'database does not exist',
-  '42P01': 'tables missing — run npm run db:push',
-  '42703': 'columns missing — run npm run db:push',
-}
-
-function describe(error: unknown) {
-  const e = error as { code?: string; cause?: { code?: string }; name?: string }
-  const code = e?.code ?? e?.cause?.code
-  return code ? (DB_ERRORS[code] ?? code) : (e?.name ?? 'unreachable')
-}
 
 /**
  * Quick deploy check: https://marzeis.com/api/health. Reports only yes/no facts — never secrets,

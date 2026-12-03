@@ -24,13 +24,21 @@ export function LoginForm({ next }: { next: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="a-input h-12"
+          aria-invalid={state?.field === 'email' || undefined}
           placeholder="you@marzeis.com"
         />
       </label>
       <label className="block">
         <span className="a-label">Password</span>
         <span className="relative block">
-          <input name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" className="a-input h-12 pr-12" />
+          <input
+            name="password"
+            type={show ? 'text' : 'password'}
+            required
+            autoComplete="current-password"
+            aria-invalid={state?.field === 'password' || undefined}
+            className="a-input h-12 pr-12"
+          />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
@@ -41,9 +49,9 @@ export function LoginForm({ next }: { next: string }) {
           </button>
         </span>
       </label>
-      <p aria-live="polite" className="min-h-5 text-sm text-rose-600">
-        {state?.error}
-      </p>
+      <div aria-live="polite" className="min-h-5">
+        {state?.error && <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm leading-relaxed text-rose-700 ring-1 ring-rose-200">{state.error}</p>}
+      </div>
       <button type="submit" disabled={pending} className="btn btn-gloss btn-lg w-full">
         <span>{pending ? 'Signing in…' : 'Enter the console'}</span>
         {!pending && <IconArrowRight size={16} />}
