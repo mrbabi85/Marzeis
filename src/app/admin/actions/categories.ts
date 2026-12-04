@@ -6,10 +6,12 @@ import { db } from '@/db'
 import { categories } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
+import { DEPARTMENTS } from '@/lib/departments'
 import { deleteMedia, isAllowedMediaUrl } from '@/lib/media-store'
 import type { ActionResult } from './products'
 
-const RESERVED = new Set(['bedding', 'perfume', 'all', 'new'])
+/** Slugs that /shop/[category] resolves as departments or that the shop uses itself. */
+const RESERVED = new Set<string>([...DEPARTMENTS, 'all', 'new'])
 
 const schema = z.object({
   id: z.uuid().optional(),
@@ -20,7 +22,7 @@ const schema = z.object({
     .min(2)
     .max(80)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens'),
-  department: z.enum(['bedding', 'perfume']),
+  department: z.enum(DEPARTMENTS),
   description: z.string().trim().max(400),
   imageUrl: z.string().max(1000).refine(isAllowedMediaUrl).nullable(),
   sortOrder: z.number().int().min(0).max(1000),

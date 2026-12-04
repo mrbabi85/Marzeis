@@ -92,7 +92,7 @@ export function AdminShell({
           )}
         >
           <div className="pointer-events-none absolute -top-24 -left-24 size-64 rounded-full bg-plum-300/25 blur-3xl" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[linear-gradient(180deg,#efe6ff_0%,#9a6ee8_28%,#4a2a7d_55%,#a07ce6_80%,#efe6ff_100%)]" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[linear-gradient(180deg,#eceaff_0%,#887cec_28%,#33229a_55%,#8c7fec_80%,#eceaff_100%)]" />
           <div className="relative flex h-full flex-col px-3 py-5">
             <div className="flex items-center justify-between px-2">
               <Link href="/admin" aria-label="Dashboard">

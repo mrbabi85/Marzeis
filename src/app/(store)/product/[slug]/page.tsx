@@ -10,6 +10,7 @@ import { ProductPurchase } from '@/components/store/product-purchase'
 import { IconGift, IconPlus, IconShield, IconTruck } from '@/components/ui/icons'
 import { RevealLines } from '@/components/ui/rich'
 import { getSettings } from '@/lib/content'
+import { DEPARTMENT_LABELS, DEPARTMENT_OPTION_LABEL } from '@/lib/departments'
 import { renderMarkdown } from '@/lib/markdown'
 import { getCatalog, getProductBySlug, relatedProducts, type ProductFull } from '@/lib/queries'
 import { breadcrumbLd, productLd } from '@/lib/seo'
@@ -57,9 +58,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 function optionLabel(p: ProductFull) {
   const names = p.variants.map((v) => v.name)
   if (names.every((n) => /\d\s?ml$/i.test(n))) return 'Volume'
+  if (names.every((n) => /\d\s?(g|kg)$/i.test(n))) return 'Weight'
   if (names.some((n) => n.includes('—'))) return 'Size & colour'
   if (names.every((n) => /^(standard|king|queen|super king|single|double)$/i.test(n))) return 'Size'
-  return p.department === 'perfume' ? 'Scent' : 'Colour'
+  return DEPARTMENT_OPTION_LABEL[p.department]
 }
 
 export default async function ProductPage({ params }: Params) {
@@ -69,7 +71,7 @@ export default async function ProductPage({ params }: Params) {
 
   const related = relatedProducts(product, catalog, 12)
   const currency = settings.currency
-  const dept = product.department === 'bedding' ? { name: 'Bedding', path: '/shop/bedding' } : { name: 'Perfume', path: '/shop/perfume' }
+  const dept = { name: DEPARTMENT_LABELS[product.department], path: `/shop/${product.department}` }
   const crumbs = [
     { name: 'Home', path: '/' },
     dept,
@@ -88,6 +90,12 @@ export default async function ProductPage({ params }: Params) {
     ['Weave', d.weave],
     ['Dimensions', d.dimensions],
     ['Colours', d.colours?.join(', ')],
+    ['Blend', d.blend],
+    ['Ingredients', d.ingredients?.join(', ')],
+    ['Caffeine', d.caffeine],
+    ['Net weight', d.netWeight],
+    ['Servings', d.servings],
+    ['Origin', d.origin],
     ['SKU', product.sku],
   ].filter((s): s is [string, string] => Boolean(s[1]))
   const delivery = settings.delivery.filter((m) => m.enabled)
@@ -198,6 +206,21 @@ export default async function ProductPage({ params }: Params) {
                         </div>
                       ))}
                     </dl>
+                  </details>
+                )}
+                {d.brewing && d.brewing.length > 0 && (
+                  <details className="acc">
+                    <summary>
+                      How to brew <IconPlus size={16} className="acc-icon" />
+                    </summary>
+                    <ol className="acc-body space-y-2 text-[0.95rem] text-muted">
+                      {d.brewing.map((step, i) => (
+                        <li key={step} className="flex gap-3">
+                          <span className="micro mt-1 w-5 shrink-0 text-plum-600">{pad2(i + 1)}</span>
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
                   </details>
                 )}
                 {d.care && d.care.length > 0 && (

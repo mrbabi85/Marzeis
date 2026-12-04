@@ -1,8 +1,16 @@
 import { getSettings } from '@/lib/content'
+import type { Department } from '@/lib/departments'
 import { getCatalog } from '@/lib/queries'
 import { absoluteUrl, brand } from '@/lib/site'
 
 export const revalidate = 3600
+
+/** Google product taxonomy, already XML-escaped. */
+const GOOGLE_CATEGORY: Record<Department, string> = {
+  bedding: 'Home &amp; Garden &gt; Linens &amp; Bedding &gt; Bedding',
+  perfume: 'Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne',
+  chai: 'Food, Beverages &amp; Tobacco &gt; Beverages &gt; Tea &amp; Infusions',
+}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -16,7 +24,7 @@ export async function GET() {
 
   const items = catalog.flatMap((p) => {
     const images = p.media.filter((m) => m.type === 'image').map((m) => absoluteUrl(m.url))
-    const googleCategory = p.department === 'bedding' ? 'Home &amp; Garden &gt; Linens &amp; Bedding &gt; Bedding' : 'Health &amp; Beauty &gt; Personal Care &gt; Cosmetics &gt; Perfume &amp; Cologne'
+    const googleCategory = GOOGLE_CATEGORY[p.department]
     const variants = p.variants.length ? p.variants : [{ id: p.id, name: '', price: p.price, stock: p.inStock ? 1 : 0 }]
     return variants.map(
       (v) => `    <item>

@@ -16,7 +16,7 @@ const playfairItalic = Playfair({
   preload: false,
 })
 
-const title = 'Marzeis — Luxury Bedding & Fine Fragrance'
+const title = 'Marzeis — Luxury Bedding, Fine Fragrance & Chai'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     'niche perfume Nigeria',
     'pillow mist',
     'reed diffuser',
+    'chai Abuja',
+    'spiced chai blend',
     'luxury gifts Abuja',
   ],
   authors: [{ name: 'Marzeis' }],

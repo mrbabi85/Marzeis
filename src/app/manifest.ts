@@ -3,7 +3,7 @@ import { brand } from '@/lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Marzeis — Luxury Bedding & Fine Fragrance',
+    name: 'Marzeis — Luxury Bedding, Fine Fragrance & Chai',
     short_name: 'Marzeis',
     description: brand.shortDescription,
     start_url: '/',
@@ -21,6 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: 'Shop bedding', url: '/shop/bedding' },
       { name: 'Shop perfume', url: '/shop/perfume' },
+      { name: 'Shop chai', url: '/shop/chai' },
       { name: 'Your bag', url: '/cart' },
     ],
   }

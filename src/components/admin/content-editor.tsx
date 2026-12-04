@@ -9,6 +9,7 @@ import { useToast } from '@/components/admin/toast'
 import { Card, Field } from '@/components/admin/ui'
 import { IconArrowLeft, IconArrowRight, IconPlus, IconTrash } from '@/components/ui/icons'
 import type { AnnouncementContent, HeroContent, HomeContent, NavLink } from '@/lib/content-defaults'
+import { DEPARTMENT_LABELS, DEPARTMENTS } from '@/lib/departments'
 import { cn } from '@/lib/utils'
 
 type Tab = 'hero' | 'announcement' | 'sections'
@@ -239,11 +240,14 @@ function SectionsEditor({ initial }: { initial: HomeContent }) {
         <p className="mt-3 text-xs text-silver-600">Products appear here when “Featured” is switched on in the product editor.</p>
       </Section>
 
-      <Section title="02 · Bedding & Perfume panels">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {(['bedding', 'perfume'] as const).map((k) => (
+      <Section title="02 · Bedding, Perfume & Chai panels">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {DEPARTMENTS.map((k) => (
             <div key={k} className="space-y-4">
-              <p className="eyebrow text-plum-700">{k}</p>
+              <p className="eyebrow text-plum-700">{DEPARTMENT_LABELS[k]}</p>
+              {k === 'chai' && (
+                <p className="text-xs text-silver-600">Shown as a wide panel under the other two. Until a chai product is live it reads “Coming soon”; the image is optional.</p>
+              )}
               <Field label="Title">
                 <input className="a-input" value={home.worlds[k].title} onChange={(e) => setHome((h) => ({ ...h, worlds: { ...h.worlds, [k]: { ...h.worlds[k], title: e.target.value } } }))} />
               </Field>
@@ -251,7 +255,7 @@ function SectionsEditor({ initial }: { initial: HomeContent }) {
                 <textarea className="a-textarea min-h-20" value={home.worlds[k].text} onChange={(e) => setHome((h) => ({ ...h, worlds: { ...h.worlds, [k]: { ...h.worlds[k], text: e.target.value } } }))} />
               </Field>
               <LinkFields label="Button" value={home.worlds[k].cta} onChange={(v) => setHome((h) => ({ ...h, worlds: { ...h.worlds, [k]: { ...h.worlds[k], cta: v } } }))} />
-              <ImageField label="Image" value={home.worlds[k].image} onChange={(url) => setHome((h) => ({ ...h, worlds: { ...h.worlds, [k]: { ...h.worlds[k], image: url || h.worlds[k].image } } }))} folder="content/home" />
+              <ImageField label="Image" value={home.worlds[k].image} onChange={(url) => setHome((h) => ({ ...h, worlds: { ...h.worlds, [k]: { ...h.worlds[k], image: k === 'chai' ? url : url || h.worlds[k].image } } }))} folder="content/home" />
             </div>
           ))}
         </div>

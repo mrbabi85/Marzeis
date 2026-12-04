@@ -8,9 +8,10 @@ import { MediaManager, type MediaDraft } from '@/components/admin/media-manager'
 import { useToast } from '@/components/admin/toast'
 import { Card, Field } from '@/components/admin/ui'
 import { IconEdit, IconExternal, IconPlus, IconTrash } from '@/components/ui/icons'
+import { DEPARTMENT_LABELS, DEPARTMENTS, type Department } from '@/lib/departments'
 import { slugify } from '@/lib/utils'
 
-type Dept = 'bedding' | 'perfume'
+type Dept = Department
 export type CategoryRow = { id: string; name: string; slug: string; department: Dept; description: string; imageUrl: string | null; sortOrder: number; count: number }
 
 function CategoryEditor({ initial, onDone }: { initial?: CategoryRow; onDone: () => void }) {
@@ -73,7 +74,7 @@ function CategoryEditor({ initial, onDone }: { initial?: CategoryRow; onDone: ()
         </Field>
         <div>
           <span className="a-label">Department</span>
-          <Segmented value={department} onChange={setDepartment} options={[{ value: 'bedding', label: 'Bedding' }, { value: 'perfume', label: 'Perfume' }]} />
+          <Segmented value={department} onChange={setDepartment} options={DEPARTMENTS.map((value) => ({ value, label: DEPARTMENT_LABELS[value] }))} />
         </div>
         <Field label="Display order" hint="Lower numbers appear first">
           <input className="a-input tabular-nums" inputMode="numeric" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
@@ -126,9 +127,12 @@ export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
           <span>New category</span>
         </button>
       )}
-      {(['bedding', 'perfume'] as const).map((dept) => (
-        <Card key={dept} title={dept === 'bedding' ? 'Bedding' : 'Perfume'} description={`${rows.filter((r) => r.department === dept).length} categories`} bodyClassName="p-0">
+      {DEPARTMENTS.map((dept) => (
+        <Card key={dept} title={DEPARTMENT_LABELS[dept]} description={`${rows.filter((r) => r.department === dept).length} categories`} bodyClassName="p-0">
           <ul className="divide-y divide-body/[0.08]">
+            {!rows.some((r) => r.department === dept) && (
+              <li className="px-5 py-4 text-sm text-silver-600 md:px-6">No {DEPARTMENT_LABELS[dept].toLowerCase()} categories yet — use “New category” above.</li>
+            )}
             {rows
               .filter((r) => r.department === dept)
               .map((row) => (

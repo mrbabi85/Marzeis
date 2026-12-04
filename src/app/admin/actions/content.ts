@@ -40,7 +40,7 @@ const panel = z.object({ title: text(80).min(1), text: text(320), image: media, 
 
 const homeSchema = z.object({
   featured: z.object({ eyebrow: text(60), title: text(120).min(1), subtitle: text(260) }),
-  worlds: z.object({ bedding: panel, perfume: panel }),
+  worlds: z.object({ bedding: panel, perfume: panel, chai: panel }),
   manifesto: z.object({ eyebrow: text(60), statement: text(400).min(1) }),
   scentLibrary: z.object({ eyebrow: text(60), title: text(120).min(1), text: text(300) }),
   materials: z.object({

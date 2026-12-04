@@ -9,6 +9,7 @@ import { cn, whatsappLink } from '@/lib/utils'
 const PROMPTS = [
   'Help me choose a fragrance',
   'Which bedding size do I need?',
+  'Tell me about your chai',
   'I have a question about my order',
   'I would like to send a gift',
 ]

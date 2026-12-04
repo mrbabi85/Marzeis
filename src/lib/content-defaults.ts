@@ -51,7 +51,7 @@ export type WorldPanel = { title: string; text: string; image: string; cta: NavL
 
 export type HomeContent = {
   featured: { eyebrow: string; title: string; subtitle: string }
-  worlds: { bedding: WorldPanel; perfume: WorldPanel }
+  worlds: { bedding: WorldPanel; perfume: WorldPanel; chai: WorldPanel }
   manifesto: { eyebrow: string; statement: string }
   scentLibrary: { eyebrow: string; title: string; text: string }
   materials: { eyebrow: string; title: string; items: { name: string; spec: string; text: string; image: string }[] }
@@ -108,7 +108,7 @@ export const defaultSettings: Settings = {
 }
 
 export const defaultHero: HeroContent = {
-  eyebrow: 'Atelier of Bedding & Parfums',
+  eyebrow: 'Beddings · Perfume · Chai',
   headline: 'Rest, *refined*\nto an art.',
   subheadline:
     'Mulberry silk, 800-thread sateen and extraits de parfum — composed for the quiet hours between dusk and dawn.',
@@ -148,11 +148,17 @@ export const defaultHome: HomeContent = {
       image: '/seed/amethyst-nocturne-1.jpg',
       cta: { label: 'Enter perfume', href: '/shop/perfume' },
     },
+    chai: {
+      title: 'The Chai Ritual',
+      text: 'Spiced and loose-leaf blends, steeped slowly — a warm cup for the hour before rest and the first quiet moment of the morning.',
+      image: '',
+      cta: { label: 'Enter chai', href: '/shop/chai' },
+    },
   },
   manifesto: {
     eyebrow: 'Our philosophy',
     statement:
-      'The most intimate luxuries are the ones no one else sees — the weight of silk at midnight, the trace of scent on a pillow at dawn.',
+      'The most intimate luxuries are the ones no one else sees — the weight of silk at midnight, the trace of scent on a pillow at dawn, the first warm cup of chai.',
   },
   scentLibrary: {
     eyebrow: 'Olfactive architecture',
@@ -200,7 +206,7 @@ export const defaultHome: HomeContent = {
     title: 'Join the Atelier',
     text: 'Private previews, restocks and the occasional letter on the art of rest. No noise — ever.',
   },
-  marquee: ['Mulberry silk', 'Extrait de parfum', '800 thread count', 'Stonewashed linen', 'Pillow mists', 'Home fragrance'],
+  marquee: ['Mulberry silk', 'Extrait de parfum', '800 thread count', 'Stonewashed linen', 'Pillow mists', 'Home fragrance', 'Spiced chai'],
 }
 
 export const defaultFaq: FaqContent = {
@@ -247,7 +253,7 @@ export const defaultPages: Record<PageKey, PageContent> = {
     title: 'Our Story',
     intro: 'An atelier devoted to the hours between dusk and dawn.',
     seoDescription:
-      'Marzeis is a Nigerian atelier of luxury bedding and fine fragrance — mulberry silk, sateen, linen and extraits de parfum chosen for how they feel at night.',
+      'Marzeis is a Nigerian house of luxury bedding, fine fragrance and chai — mulberry silk, sateen, linen, extraits de parfum and slow-steeped chai blends.',
     body: `## A tulip, drawn in one line
 
 Our emblem is a tulip drawn in a single unbroken stroke — petals, stem and leaf all connected. It is how we think about rest: not a single object, but a ritual in which every element touches the next. The sheet you slip into. The mist you draw across the pillow. The scent that stays on your wrist after the lights go out.
@@ -260,6 +266,10 @@ We work with mulberry silk graded 6A, long-staple Egyptian cotton woven into 800
 
 Our fragrances are composed in three movements: a luminous opening, a heart with character, and a base designed to linger on skin and on linen. Extraits for intimacy. Eaux de parfum for presence. Mists and diffusers to scent the rooms you love.
 
+## Chai, steeped slowly
+
+The third house of Marzeis is chai: spiced and loose-leaf blends made for lingering — the warm cup before the lights go down, the first quiet moment of the morning. Blended with the same care as our linens and our perfumes, and wrapped to be shared.
+
 ## Made to be kept
 
 We would rather you owned fewer, better things. That is why every Marzeis piece is made to last, wrapped with care, and supported by a real concierge team — a message away on WhatsApp.`,
@@ -267,7 +277,7 @@ We would rather you owned fewer, better things. That is why every Marzeis piece 
   'shipping-returns': {
     title: 'Shipping & Returns',
     intro: 'Delivered with care, from our studio to your door.',
-    seoDescription: 'Delivery times, fees and returns for Marzeis bedding and fragrance orders across Nigeria.',
+    seoDescription: 'Delivery times, fees and returns for Marzeis bedding, fragrance and chai orders across Nigeria.',
     body: `## Delivery
 
 | Method | Timing | Fee |
@@ -281,7 +291,7 @@ Orders placed before 2pm WAT on business days are dispatched the same day. You w
 ## Returns & exchanges
 
 - Unused bedding in its original, sealed packaging may be returned or exchanged within **7 days** of delivery.
-- For hygiene reasons, opened perfumes, mists and pillowcases cannot be returned.
+- For hygiene reasons, opened perfumes, mists, pillowcases and chai cannot be returned.
 - If anything arrives damaged or incorrect, message us within 48 hours with a photo and we will make it right at no cost to you.
 
 To start a return, contact our concierge on WhatsApp or through the contact page with your order reference.

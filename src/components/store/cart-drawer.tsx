@@ -87,7 +87,7 @@ export function CartDrawer({ suggestions }: { suggestions: CartSuggestion[] }) {
             <div className="flex h-full flex-col items-center justify-center pb-16 text-center">
               <Mark tone="ink" className="h-16 w-auto opacity-80" />
               <p className="font-display mt-6 text-2xl">Your bag is waiting</p>
-              <p className="mt-2 max-w-xs text-sm text-muted">Begin with something beautiful for the bedroom, or a scent for the evening.</p>
+              <p className="mt-2 max-w-xs text-sm text-muted">Begin with something beautiful for the bedroom, a scent for the evening, or chai for the quiet hours.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href="/shop/bedding" onClick={() => setOpen(false)} className="btn btn-gloss btn-sm">
                   <span>Shop bedding</span>
@@ -96,6 +96,9 @@ export function CartDrawer({ suggestions }: { suggestions: CartSuggestion[] }) {
                   <span>Shop perfume</span>
                 </Link>
               </div>
+              <Link href="/shop/chai" onClick={() => setOpen(false)} className="link-underline mt-4 text-xs tracking-[0.18em] text-silver-700 uppercase">
+                Discover chai
+              </Link>
             </div>
           ) : (
             <ul className="divide-y divide-mist">

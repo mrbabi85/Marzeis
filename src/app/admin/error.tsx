@@ -42,7 +42,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
                 <li key={c}>{c}</li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-amber-800">Fix it in Hostinger → Websites → marzeis.com → Node.js Web App → Environment variables, then redeploy.</p>
+            <p className="mt-3 text-xs text-amber-800">Fix it by running npm run server:config from the project folder, or in Hostinger → Websites → marzeis.com → Node.js Web App → Environment variables (then redeploy).</p>
           </div>
         ) : (
           <p className="mt-4 text-sm leading-relaxed text-silver-700">

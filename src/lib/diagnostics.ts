@@ -8,11 +8,12 @@ import { users } from '@/db/schema'
  */
 
 const HOSTINGER = 'Hostinger → Websites → marzeis.com → Node.js Web App → Environment variables'
+const FIX = `run npm run server:config from the project folder, or add it in ${HOSTINGER} and redeploy`
 
 export function authSecretProblem(): string | null {
   const secret = process.env.AUTH_SECRET
-  if (!secret) return `AUTH_SECRET is not set. Add it in ${HOSTINGER}, then redeploy.`
-  if (secret.length < 32) return `AUTH_SECRET is too short — it needs at least 32 random characters. Update it in ${HOSTINGER}, then redeploy.`
+  if (!secret) return `AUTH_SECRET is not set. To fix it, ${FIX}.`
+  if (secret.length < 32) return `AUTH_SECRET is too short — it needs at least 32 random characters. To fix it, ${FIX}.`
   return null
 }
 
@@ -41,7 +42,12 @@ function collect(error: unknown) {
 
 /** Turns a database error into a short reason, without hosts, passwords or connection strings. */
 export function describeDbError(error: unknown): string {
-  if (!process.env.DATABASE_URL) return `DATABASE_URL is not set. Add it in ${HOSTINGER}, then redeploy`
+  if (!process.env.DATABASE_URL) return `DATABASE_URL is not set. To fix it, ${FIX}`
+  return classifyDbError(error)
+}
+
+/** Like describeDbError, but for a connection string that isn't in use yet (see /api/setup). */
+export function classifyDbError(error: unknown): string {
   const parts = collect(error)
   for (const p of parts) if (p.code && PG_CODES[p.code]) return PG_CODES[p.code]
   const text = parts.map((p) => `${p.code ?? ''} ${p.message}`).join(' ').toLowerCase()

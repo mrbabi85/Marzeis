@@ -11,9 +11,10 @@ import { useToast } from '@/components/admin/toast'
 import { Card, Field } from '@/components/admin/ui'
 import { IconExternal, IconPlus, IconTrash } from '@/components/ui/icons'
 import type { ProductDetails } from '@/db/schema'
+import { DEPARTMENT_LABELS, DEPARTMENTS, type Department } from '@/lib/departments'
 import { cn, formatMoney, plainText, slugify, truncate } from '@/lib/utils'
 
-type Dept = 'bedding' | 'perfume'
+type Dept = Department
 type Status = 'draft' | 'published' | 'archived'
 
 export type EditorProduct = {
@@ -66,6 +67,16 @@ const PRESETS: Record<Dept, string[][]> = {
     ['50 ml', '100 ml'],
     ['30 ml', '50 ml', '100 ml'],
   ],
+  chai: [
+    ['100 g', '250 g'],
+    ['Tin', 'Refill pouch'],
+  ],
+}
+
+const DETAILS_TITLE: Record<Dept, string> = {
+  bedding: 'Materials & specifications',
+  perfume: 'Fragrance profile',
+  chai: 'Blend & brewing',
 }
 
 export function ProductForm({
@@ -111,6 +122,13 @@ export function ProductForm({
     weave: d.weave ?? '',
     dimensions: d.dimensions ?? '',
     colours: joinList(d.colours),
+    blend: d.blend ?? '',
+    ingredients: joinList(d.ingredients),
+    caffeine: d.caffeine ?? '',
+    netWeight: d.netWeight ?? '',
+    servings: d.servings ?? '',
+    origin: d.origin ?? '',
+    brewing: joinLines(d.brewing),
     highlights: joinLines(d.highlights),
     care: joinLines(d.care),
   })
@@ -143,8 +161,33 @@ export function ProductForm({
   }, [dirty])
 
   const payload = (): ProductPayload => {
-    const perfume = department === 'perfume'
-    const hasNotes = perfume && (details.top || details.heart || details.base)
+    const shared = { highlights: optArr(splitLines(details.highlights)), care: optArr(splitLines(details.care)) }
+    const hasNotes = details.top || details.heart || details.base
+    const byDepartment: Record<Dept, ProductDetails> = {
+      perfume: {
+        notes: hasNotes ? { top: splitList(details.top), heart: splitList(details.heart), base: splitList(details.base) } : undefined,
+        concentration: opt(details.concentration),
+        family: opt(details.family),
+        longevity: opt(details.longevity),
+        sillage: opt(details.sillage),
+      },
+      bedding: {
+        material: opt(details.material),
+        threadCount: opt(details.threadCount),
+        weave: opt(details.weave),
+        dimensions: opt(details.dimensions),
+        colours: optArr(splitList(details.colours)),
+      },
+      chai: {
+        blend: opt(details.blend),
+        ingredients: optArr(splitList(details.ingredients)),
+        caffeine: opt(details.caffeine),
+        netWeight: opt(details.netWeight),
+        servings: opt(details.servings),
+        origin: opt(details.origin),
+        brewing: optArr(splitLines(details.brewing)),
+      },
+    }
     return {
       id: product?.id,
       name: name.trim(),
@@ -161,25 +204,7 @@ export function ProductForm({
       featured,
       isNew,
       badge: badge.trim() || null,
-      details: perfume
-        ? {
-            notes: hasNotes ? { top: splitList(details.top), heart: splitList(details.heart), base: splitList(details.base) } : undefined,
-            concentration: opt(details.concentration),
-            family: opt(details.family),
-            longevity: opt(details.longevity),
-            sillage: opt(details.sillage),
-            highlights: optArr(splitLines(details.highlights)),
-            care: optArr(splitLines(details.care)),
-          }
-        : {
-            material: opt(details.material),
-            threadCount: opt(details.threadCount),
-            weave: opt(details.weave),
-            dimensions: opt(details.dimensions),
-            colours: optArr(splitList(details.colours)),
-            highlights: optArr(splitLines(details.highlights)),
-            care: optArr(splitLines(details.care)),
-          },
+      details: { ...byDepartment[department], ...shared },
       seoTitle: seoTitle.trim() || null,
       seoDescription: seoDescription.trim() || null,
       media: media
@@ -366,8 +391,32 @@ export function ProductForm({
           )}
         </Card>
 
-        <Card title={department === 'perfume' ? 'Fragrance profile' : 'Materials & specifications'}>
-          {department === 'perfume' ? (
+        <Card title={DETAILS_TITLE[department]}>
+          {department === 'chai' ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Blend">
+                <input className="a-input" value={details.blend} onChange={setDetail('blend')} placeholder="Masala chai · loose-leaf black tea" />
+              </Field>
+              <Field label="Ingredients" hint="Comma separated">
+                <input className="a-input" value={details.ingredients} onChange={setDetail('ingredients')} placeholder="Black tea, cardamom, ginger, cinnamon" />
+              </Field>
+              <Field label="Caffeine">
+                <input className="a-input" value={details.caffeine} onChange={setDetail('caffeine')} placeholder="Medium" />
+              </Field>
+              <Field label="Net weight">
+                <input className="a-input" value={details.netWeight} onChange={setDetail('netWeight')} placeholder="250 g" />
+              </Field>
+              <Field label="Servings">
+                <input className="a-input" value={details.servings} onChange={setDetail('servings')} placeholder="About 80 cups" />
+              </Field>
+              <Field label="Origin">
+                <input className="a-input" value={details.origin} onChange={setDetail('origin')} placeholder="Assam, India" />
+              </Field>
+              <Field label="How to brew" hint="One step per line" className="md:col-span-2">
+                <textarea className="a-textarea" value={details.brewing} onChange={setDetail('brewing')} placeholder={'Simmer 1 heaped teaspoon in 150 ml water for 2 minutes\nAdd 100 ml milk and bring to a gentle boil\nSweeten to taste and strain'} />
+              </Field>
+            </div>
+          ) : department === 'perfume' ? (
             <div className="grid gap-4 md:grid-cols-3">
               <Field label="Top notes" hint="Comma separated">
                 <input className="a-input" value={details.top} onChange={setDetail('top')} placeholder="Bergamot, Pink pepper" />
@@ -472,10 +521,7 @@ export function ProductForm({
               setDepartment(v)
               if (!categories.some((c) => c.id === categoryId && c.department === v)) setCategoryId(null)
             }}
-            options={[
-              { value: 'bedding', label: 'Bedding' },
-              { value: 'perfume', label: 'Perfume' },
-            ]}
+            options={DEPARTMENTS.map((value) => ({ value, label: DEPARTMENT_LABELS[value] }))}
           />
           <Field label="Category" className="mt-4">
             <select className="a-select" value={categoryId ?? ''} onChange={(e) => setCategoryId(e.target.value || null)}>

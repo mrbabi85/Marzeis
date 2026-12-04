@@ -24,6 +24,9 @@ export default async function AboutPage() {
     .map((chunk) => chunk.trim())
     .filter(Boolean)
   const images = ['/seed/editorial-story.jpg', '/seed/material-silk.jpg', '/seed/editorial-perfume.jpg', '/seed/editorial-bedroom.jpg']
+  // There is no chai photography yet, so a chai chapter gets the emblem on silver instead of a borrowed photo.
+  let photo = 0
+  const visuals = chapters.map((chapter) => (/^##[^\n]*\bchai\b/i.test(chapter) ? null : images[photo++ % images.length]))
 
   return (
     <>
@@ -41,12 +44,19 @@ export default async function AboutPage() {
         <div className="shell space-y-24 md:space-y-36">
           {chapters.map((chapter, i) => (
             <article key={i} className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
-              <div data-reveal="scale" className={`viewfinder frame-plum relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-pearl-2 text-white ${i % 2 ? 'md:order-2' : ''}`}>
-                <Image src={images[i % images.length]} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                <span className="vf tl" />
-                <span className="vf br" />
-                <span className="glass-silver micro absolute bottom-5 left-5 rounded-full px-3 py-1.5 text-body">Chapter {pad2(i + 1)}</span>
-              </div>
+              {visuals[i] ? (
+                <div data-reveal="scale" className={`viewfinder frame-plum relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-pearl-2 text-white ${i % 2 ? 'md:order-2' : ''}`}>
+                  <Image src={visuals[i]} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                  <span className="vf tl" />
+                  <span className="vf br" />
+                  <span className="glass-silver micro absolute bottom-5 left-5 rounded-full px-3 py-1.5 text-body">Chapter {pad2(i + 1)}</span>
+                </div>
+              ) : (
+                <div data-reveal="scale" className={`panel-silver frame-plum relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[2rem] ${i % 2 ? 'md:order-2' : ''}`}>
+                  <Mark tone="ink" className="h-32 w-auto md:h-40" />
+                  <span className="glass-silver micro absolute bottom-5 left-5 rounded-full px-3 py-1.5 text-body">Chapter {pad2(i + 1)}</span>
+                </div>
+              )}
               <div data-reveal style={{ '--d': '120ms' } as CSSProperties} className="prose-mz max-w-xl [&>h2:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: renderMarkdown(chapter) }} />
             </article>
           ))}
@@ -66,6 +76,9 @@ export default async function AboutPage() {
               </Link>
               <Link href="/shop/perfume" className="btn btn-chrome">
                 <span>Discover perfume</span>
+              </Link>
+              <Link href="/shop/chai" className="btn btn-chrome">
+                <span>Discover chai</span>
               </Link>
             </div>
           </div>

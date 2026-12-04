@@ -8,9 +8,9 @@ import { breadcrumbLd, itemListLd } from '@/lib/seo'
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Shop the Collection — Luxury Bedding & Perfume',
+  title: 'Shop the Collection — Luxury Bedding, Perfume & Chai',
   description:
-    'Shop the full Marzeis collection: mulberry silk pillowcases, Egyptian cotton sateen duvet sets, stonewashed linen, extraits de parfum, eaux de parfum and home fragrance. Delivered across Nigeria.',
+    'Shop the full Marzeis collection: mulberry silk pillowcases, Egyptian cotton sateen duvet sets, stonewashed linen, extraits de parfum, eaux de parfum, home fragrance and chai blends. Delivered across Nigeria.',
   alternates: { canonical: '/shop' },
 }
 
@@ -32,7 +32,7 @@ export default async function ShopPage() {
       <PageHero
         eyebrow="The Collection"
         title={'Everything\n*Marzeis*'}
-        description="Bedding engineered for deeper sleep and fragrances built in three movements — every piece in one place."
+        description="Bedding engineered for deeper sleep, fragrances built in three movements and chai steeped slowly — every piece in one place."
         image="/seed/editorial-purple-fold.jpg"
         crumbs={[
           { name: 'Home', href: '/' },

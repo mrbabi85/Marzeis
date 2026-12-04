@@ -26,8 +26,16 @@ Paystack are connected (yes/no only, no secrets).
 
 ## Environment variables
 
-Set these in Hostinger → Node.js Web App → Environment variables, then redeploy. Locally they live in
-`.env.local`.
+Locally they live in `.env.local`. For the live site there are two ways to set them:
+
+- **From the project folder (no hPanel needed):** put them in the private, git-ignored `.env.hostinger`
+  and run `npm run server:config` (or `npm run server:config -- PAYSTACK_SECRET_KEY` to send one).
+  The site checks them (it test-connects `DATABASE_URL`), saves them in `~/marzeis-config/server.env`
+  on the server, outside the app folder so deploys don't erase it, and uses them straight away, with
+  no redeploy. `.env.hostinger` must also hold `SETUP_TOKEN`; `/api/setup` stores only its SHA-256
+  hash. To rotate it, put a new token in `.env.hostinger` and its hash in `src/app/api/setup/route.ts`.
+- **Or in Hostinger** → Node.js Web App → Environment variables, then redeploy. Values set there
+  take precedence over the saved file.
 
 | Variable | Purpose |
 | --- | --- |
@@ -49,6 +57,7 @@ npm run dev              # local development
 npm run build            # production build
 npm run db:push          # apply schema changes to Neon
 npm run admin:password   # set a new console password for admin@marzeis.com and print it
+npm run server:config    # send .env.hostinger settings to the live server (no hPanel)
 npm run admin:password -- someone@marzeis.com    # …or for another team member
 SEED_ADMIN_PASSWORD='…' npm run db:seed          # create the admin + demo catalogue
 ```

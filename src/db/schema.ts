@@ -13,7 +13,8 @@ import {
 } from 'drizzle-orm/pg-core'
 
 export const roleEnum = pgEnum('role', ['admin', 'staff'])
-export const departmentEnum = pgEnum('department', ['bedding', 'perfume'])
+/** Keep in step with DEPARTMENTS in src/lib/departments.ts (the typecheck enforces it). */
+export const departmentEnum = pgEnum('department', ['bedding', 'perfume', 'chai'])
 export const productStatusEnum = pgEnum('product_status', ['draft', 'published', 'archived'])
 export const mediaTypeEnum = pgEnum('media_type', ['image', 'video'])
 export const orderStatusEnum = pgEnum('order_status', [
@@ -69,6 +70,13 @@ export type ProductDetails = {
   weave?: string
   dimensions?: string
   colours?: string[]
+  /** Chai */
+  blend?: string
+  ingredients?: string[]
+  caffeine?: string
+  brewing?: string[]
+  netWeight?: string
+  servings?: string
   /** Shared */
   highlights?: string[]
   care?: string[]

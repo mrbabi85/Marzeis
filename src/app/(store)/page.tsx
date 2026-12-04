@@ -39,7 +39,9 @@ export default async function HomePage() {
   const counts = {
     bedding: catalog.filter((p) => p.department === 'bedding').length,
     perfume: catalog.filter((p) => p.department === 'perfume').length,
+    chai: catalog.filter((p) => p.department === 'chai').length,
   }
+  const chai = home.worlds.chai
 
   return (
     <>
@@ -73,10 +75,10 @@ export default async function HomePage() {
 
       <Marquee items={home.marquee} />
 
-      {/* 02 — Two worlds */}
+      {/* 02 — Three houses: bedding and perfume side by side, chai beneath */}
       <section className="bg-pearl py-24 md:py-32">
         <div className="shell">
-          <SectionHeading index="02" eyebrow="Two worlds, one ritual" title={'Sleep in silk.\nWake in *scent*.'} />
+          <SectionHeading index="02" eyebrow="Three houses, one ritual" title={'Sleep in silk, wake in *scent*,\nlinger over chai.'} />
           <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 md:gap-5">
             {(['bedding', 'perfume'] as const).map((key, i) => {
               const panel = home.worlds[key]
@@ -111,6 +113,41 @@ export default async function HomePage() {
                 </Link>
               )
             })}
+            <Link
+              href={chai.cta.href}
+              data-reveal
+              style={{ '--d': '240ms' } as CSSProperties}
+              className="group panel-silver frame-plum relative grid overflow-hidden rounded-[2rem] md:col-span-2 md:grid-cols-[1.15fr_0.85fr]"
+            >
+              <span className="flex flex-col justify-center p-7 md:p-12">
+                <span className="eyebrow text-plum-600">
+                  ({pad2(3)}) · {counts.chai ? `${counts.chai} pieces` : 'Coming soon'}
+                </span>
+                <span className="font-display mt-5 block text-[clamp(2rem,3.6vw,3.4rem)] leading-[0.95]">
+                  <span className="text-chrome-dark">{chai.title}</span>
+                </span>
+                <span className="mt-3 block max-w-md text-[0.92rem] leading-relaxed text-muted">{chai.text}</span>
+                <span className="btn btn-chrome btn-sm mt-6 self-start">
+                  <span>{counts.chai ? chai.cta.label : 'Be the first to know'}</span>
+                  <IconArrowUpRight size={14} className="transition-transform duration-500 group-hover:rotate-45" />
+                </span>
+              </span>
+              {chai.image ? (
+                <span className="relative block min-h-64 overflow-hidden">
+                  <Image
+                    src={chai.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 40vw, 100vw"
+                    className="object-cover transition-transform duration-[2s] ease-[var(--ease-expo)] group-hover:scale-[1.05]"
+                  />
+                </span>
+              ) : (
+                <span className="relative hidden place-items-center p-12 md:grid">
+                  <Mark tone="ink" className="h-36 w-auto opacity-90 transition-transform duration-[1.6s] ease-[var(--ease-expo)] group-hover:scale-105" />
+                </span>
+              )}
+            </Link>
           </div>
         </div>
       </section>

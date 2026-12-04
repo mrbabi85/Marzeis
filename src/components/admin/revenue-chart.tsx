@@ -65,7 +65,7 @@ export function RevenueChart({ data, currency }: { data: Day[]; currency: string
             </g>
           ))}
           {data.map((d, i) => (
-            <path key={d.day} d={bar(i, d.revenue)} fill={active === i ? '#6236a3' : '#7f4fcf'} className="transition-[fill] duration-150" />
+            <path key={d.day} d={bar(i, d.revenue)} fill={active === i ? '#4a36c0' : '#6655dc'} className="transition-[fill] duration-150" />
           ))}
           {data.map((d, i) =>
             (i % 7 === 0 && i <= data.length - 4) || i === data.length - 1 ? (

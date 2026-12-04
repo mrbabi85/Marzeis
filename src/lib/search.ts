@@ -1,8 +1,10 @@
+import type { Department } from './departments'
+
 export type SearchItem = {
   name: string
   slug: string
   tagline: string
-  department: 'bedding' | 'perfume'
+  department: Department
   category: string | null
   fromPrice: number
   hasVariants: boolean

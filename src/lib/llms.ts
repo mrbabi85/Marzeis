@@ -1,5 +1,6 @@
 import 'server-only'
 import { getFaq, getPage, getSettings } from './content'
+import { DEPARTMENT_LABELS, type Department } from './departments'
 import { getCatalog, getCategories, getProductBySlug, getPublishedPosts } from './queries'
 import { absoluteUrl, brand } from './site'
 import { formatMoney, plainText } from './utils'
@@ -8,23 +9,25 @@ import { formatMoney, plainText } from './utils'
 export async function buildLlmsTxt() {
   const [settings, catalog, categories, posts] = await Promise.all([getSettings(), getCatalog(), getCategories(), getPublishedPosts()])
   const money = (n: number) => formatMoney(n, settings.currency)
-  const section = (department: 'bedding' | 'perfume') =>
+  const section = (department: Department) =>
     catalog
       .filter((p) => p.department === department)
       .map((p) => `- [${p.name}](${absoluteUrl(`/product/${p.slug}`)}): ${p.tagline}. ${p.hasVariants ? 'From ' : ''}${money(p.fromPrice)}${p.inStock ? '' : ' (sold out)'}`)
       .join('\n')
+  const chai = section('chai')
 
   return `# ${brand.name}
 
 > ${brand.description}
 
-Marzeis sells two families of products: luxury bedding (mulberry silk, Egyptian cotton sateen, percale and linen) and fine fragrance (extraits de parfum, eaux de parfum, pillow mists and home fragrance). Prices are in ${settings.currency === 'NGN' ? 'Nigerian Naira (₦)' : settings.currency}. Checkout is secured by Paystack (card, bank transfer, USSD). Orders ship from our studio at Los Angeles Mall, Abuja, to every state in Nigeria. Customer support is available on WhatsApp${settings.whatsappNumber ? ` (https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')})` : ''}.
+Marzeis is a house of three: luxury bedding (mulberry silk, Egyptian cotton sateen, percale and linen), fine fragrance (extraits de parfum, eaux de parfum, pillow mists and home fragrance) and chai (spiced and loose-leaf blends and gift sets). Prices are in ${settings.currency === 'NGN' ? 'Nigerian Naira (₦)' : settings.currency}. Checkout is secured by Paystack (card, bank transfer, USSD). Orders ship from our studio at Los Angeles Mall, Abuja, to every state in Nigeria. Customer support is available on WhatsApp${settings.whatsappNumber ? ` (https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')})` : ''}.
 
 ## Shop
 
 - [All products](${absoluteUrl('/shop')}): the complete collection
 - [Bedding](${absoluteUrl('/shop/bedding')}): silk pillowcases, duvet sets, sheets, pillows and accessories
 - [Perfume](${absoluteUrl('/shop/perfume')}): extraits, eaux de parfum and home fragrance
+- [Chai](${absoluteUrl('/shop/chai')}): spiced and loose-leaf chai blends and gift sets${chai ? '' : ' (collection coming soon)'}
 ${categories.map((c) => `- [${c.name}](${absoluteUrl(`/shop/${c.slug}`)}): ${c.description}`).join('\n')}
 
 ## Bedding
@@ -34,6 +37,10 @@ ${section('bedding')}
 ## Perfume
 
 ${section('perfume')}
+
+## Chai
+
+${chai || 'The chai collection is coming soon.'}
 
 ## Customer care
 
@@ -68,7 +75,7 @@ export async function buildLlmsFullTxt() {
         `### ${p.name}`,
         '',
         `URL: ${absoluteUrl(`/product/${p.slug}`)}`,
-        `Category: ${p.department === 'bedding' ? 'Bedding' : 'Perfume'}${p.category ? ` › ${p.category.name}` : ''}`,
+        `Category: ${DEPARTMENT_LABELS[p.department]}${p.category ? ` › ${p.category.name}` : ''}`,
         `Summary: ${p.tagline}`,
         p.variants.length
           ? `Options & prices: ${p.variants.map((v) => `${v.name} — ${money(v.price)}${v.stock > 0 ? '' : ' (sold out)'}`).join('; ')}`
@@ -85,6 +92,13 @@ export async function buildLlmsFullTxt() {
         d.weave && `Weave: ${d.weave}`,
         d.dimensions && `Dimensions: ${d.dimensions}`,
         d.colours?.length && `Colours: ${d.colours.join(', ')}`,
+        d.blend && `Blend: ${d.blend}`,
+        d.ingredients?.length && `Ingredients: ${d.ingredients.join(', ')}`,
+        d.caffeine && `Caffeine: ${d.caffeine}`,
+        d.netWeight && `Net weight: ${d.netWeight}`,
+        d.servings && `Servings: ${d.servings}`,
+        d.brewing?.length && `How to brew: ${d.brewing.join('; ')}`,
+        d.origin && `Origin: ${d.origin}`,
         d.highlights?.length && `Highlights: ${d.highlights.join('; ')}`,
         d.care?.length && `Care: ${d.care.join('; ')}`,
         '',

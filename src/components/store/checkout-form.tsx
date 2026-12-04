@@ -216,6 +216,9 @@ export function CheckoutForm({
             <span>Shop perfume</span>
           </Link>
         </div>
+        <Link href="/shop/chai" className="link-underline mt-5 inline-block text-xs tracking-[0.18em] text-silver-700 uppercase">
+          Discover chai
+        </Link>
       </div>
     )
   }

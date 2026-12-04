@@ -3,8 +3,9 @@ import { cache } from 'react'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { categories, posts, productMedia, products, productVariants, type ProductDetails } from '@/db/schema'
+import type { Department } from './departments'
 
-export type Department = 'bedding' | 'perfume'
+export type { Department }
 
 export type MediaItem = {
   id: string
@@ -91,7 +92,7 @@ function toCard(row: Row, mediaLimit = 3): ProductCardData {
     notes: details.notes ?? null,
     family: details.family ?? null,
     concentration: details.concentration ?? null,
-    keywords: [row.name, row.tagline, row.category?.name ?? '', row.department, details.family ?? '', details.material ?? '', noteWords]
+    keywords: [row.name, row.tagline, row.category?.name ?? '', row.department, details.family ?? '', details.material ?? '', details.blend ?? '', (details.ingredients ?? []).join(' '), noteWords]
       .join(' ')
       .toLowerCase(),
     createdAt: row.createdAt.toISOString(),

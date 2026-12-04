@@ -24,7 +24,7 @@ function layout({ preheader, heading, intro, body, cta }: { preheader: string; h
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f8;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td align="center" style="padding:6px 0 22px"><a href="${esc(absoluteUrl('/'))}"><img src="${esc(absoluteUrl('/brand/marzeis-logo-email.png'))}" width="240" alt="Marzeis — Beddings, Perfume, Chai" style="display:block;width:240px;max-width:70%;height:auto;border:0;font-family:Georgia,serif;font-size:28px;color:#3622a6"></a></td></tr>
-<tr><td style="background:#ffffff;border:1px solid #dccdf9;border-radius:22px;padding:34px 30px">
+<tr><td style="background:#ffffff;border:1px solid #d4cefb;border-radius:22px;padding:34px 30px">
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.2;color:${INK}">${esc(heading)}</h1>
 <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:${MUTED}">${intro}</p>
 ${body ?? ''}

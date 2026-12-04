@@ -7,6 +7,7 @@ import { db } from '@/db'
 import { productMedia, products, productVariants } from '@/db/schema'
 import { logActivity, refreshStorefront } from '@/lib/activity'
 import { requireUser } from '@/lib/auth'
+import { DEPARTMENTS } from '@/lib/departments'
 import { deleteMedia, isAllowedMediaUrl } from '@/lib/media-store'
 import { slugify } from '@/lib/utils'
 
@@ -29,6 +30,12 @@ const detailsSchema = z.object({
   highlights: lines.optional(),
   care: lines.optional(),
   origin: z.string().trim().max(120).optional(),
+  blend: z.string().trim().max(120).optional(),
+  ingredients: list.optional(),
+  caffeine: z.string().trim().max(80).optional(),
+  brewing: lines.optional(),
+  netWeight: z.string().trim().max(60).optional(),
+  servings: z.string().trim().max(80).optional(),
 })
 
 const mediaSchema = z.object({
@@ -57,7 +64,7 @@ const productSchema = z.object({
     .min(2)
     .max(100)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens in the URL'),
-  department: z.enum(['bedding', 'perfume']),
+  department: z.enum(DEPARTMENTS),
   categoryId: z.uuid().nullable(),
   tagline: z.string().trim().max(200),
   description: z.string().max(20000),

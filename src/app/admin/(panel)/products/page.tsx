@@ -8,6 +8,7 @@ import { db } from '@/db'
 import { productMedia, products } from '@/db/schema'
 import { requireUser } from '@/lib/auth'
 import { getSettings } from '@/lib/content'
+import { DEPARTMENTS, isDepartment } from '@/lib/departments'
 import { cn, formatDate, formatMoney } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Products' }
@@ -21,7 +22,7 @@ export default async function ProductsPage({ searchParams }: SearchParams) {
 
   const conditions: SQL[] = []
   if (status === 'draft' || status === 'published' || status === 'archived') conditions.push(eq(products.status, status))
-  if (dept === 'bedding' || dept === 'perfume') conditions.push(eq(products.department, dept))
+  if (isDepartment(dept)) conditions.push(eq(products.department, dept))
   if (query) conditions.push(or(ilike(products.name, `%${query}%`), ilike(products.sku, `%${query}%`), ilike(products.tagline, `%${query}%`))!)
 
   const [rows, counts, settings] = await Promise.all([
@@ -85,7 +86,7 @@ export default async function ProductsPage({ searchParams }: SearchParams) {
         </div>
         <div className="flex gap-2">
           <div className="flex gap-1 rounded-xl bg-body/[0.03] p-1 ring-1 ring-body/[0.08]">
-            {['all', 'bedding', 'perfume'].map((d) => (
+            {['all', ...DEPARTMENTS].map((d) => (
               <Link
                 key={d}
                 href={href({ dept: d })}

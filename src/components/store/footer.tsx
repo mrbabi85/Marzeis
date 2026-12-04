@@ -5,6 +5,7 @@ import type { NavCategory } from '@/components/store/header'
 import { IconClock, IconFacebook, IconInstagram, IconMail, IconPin, IconPinterest, IconTikTok, IconWhatsApp, IconX } from '@/components/ui/icons'
 import { RevealLines } from '@/components/ui/rich'
 import type { Settings } from '@/lib/content-defaults'
+import { DEPARTMENT_LABELS, DEPARTMENTS } from '@/lib/departments'
 import { whatsappLink } from '@/lib/utils'
 
 export function Footer({
@@ -26,20 +27,17 @@ export function Footer({
   ].filter((s) => s.href)
 
   const columns = [
-    {
-      title: 'Bedding',
-      links: [
-        { label: 'All bedding', href: '/shop/bedding' },
-        ...categories.filter((c) => c.department === 'bedding').map((c) => ({ label: c.name, href: `/shop/${c.slug}` })),
-      ],
-    },
-    {
-      title: 'Perfume',
-      links: [
-        { label: 'All perfume', href: '/shop/perfume' },
-        ...categories.filter((c) => c.department === 'perfume').map((c) => ({ label: c.name, href: `/shop/${c.slug}` })),
-      ],
-    },
+    ...DEPARTMENTS.map((department) => {
+      const label = DEPARTMENT_LABELS[department]
+      const inDepartment = categories.filter((c) => c.department === department)
+      return {
+        title: label,
+        links: [
+          { label: inDepartment.length ? `All ${label.toLowerCase()}` : 'Coming soon', href: `/shop/${department}` },
+          ...inDepartment.map((c) => ({ label: c.name, href: `/shop/${c.slug}` })),
+        ],
+      }
+    }),
     {
       title: 'Maison',
       links: [
@@ -71,7 +69,7 @@ export function Footer({
             <NewsletterForm className="mt-9 max-w-lg" />
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
             {columns.map((col) => (
               <div key={col.title}>
                 <p className="eyebrow text-silver-500">{col.title}</p>
@@ -127,7 +125,7 @@ export function Footer({
 
       <div className="shell relative flex flex-col gap-5 border-t border-body/10 py-7 text-xs text-silver-600 md:flex-row md:items-center md:justify-between">
         <p>
-          © {year} {settings.storeName}. Bedding &amp; Parfums.
+          © {year} {settings.storeName}. Beddings · Perfume · Chai.
         </p>
         <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payments">
           {['Paystack', 'Visa', 'Mastercard', 'Verve', 'Transfer', 'USSD'].map((p) => (

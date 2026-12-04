@@ -17,9 +17,9 @@ export function absoluteUrl(path = '/') {
 export const brand = {
   name: 'Marzeis',
   legalName: 'Marzeis',
-  shortDescription: 'Luxury bedding and fine fragrance — mulberry silk, sateen and extraits de parfum.',
+  shortDescription: 'Luxury bedding, fine fragrance and chai — mulberry silk, sateen, extraits de parfum and slow-steeped chai blends.',
   description:
-    'Marzeis is a Nigerian atelier of luxury bedding and fine fragrance, based at Los Angeles Mall, Abuja. Shop mulberry silk pillowcases, 800-thread-count sateen duvet sets, stonewashed linen, extraits de parfum, pillow mists and home fragrance — delivered nationwide with secure Paystack checkout.',
+    'Marzeis is a Nigerian house of luxury bedding, fine fragrance and chai, based at Los Angeles Mall, Abuja. Shop mulberry silk pillowcases, 800-thread-count sateen duvet sets, stonewashed linen, extraits de parfum, pillow mists, home fragrance and chai blends — delivered nationwide with secure Paystack checkout.',
   themeColor: '#f4f5f8',
   locale: 'en_NG',
 }

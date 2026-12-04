@@ -42,6 +42,7 @@ export function ContactForm() {
             <option>General enquiry</option>
             <option>Help choosing a fragrance</option>
             <option>Bedding sizes & materials</option>
+            <option>Chai blends & gift sets</option>
             <option>An existing order</option>
             <option>Gifting & corporate orders</option>
             <option>Press & partnerships</option>

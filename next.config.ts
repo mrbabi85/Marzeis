@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next'
+import { loadRuntimeEnv } from './src/lib/runtime-env'
+
+// Settings saved on the server by /api/setup (hPanel environment variables still win).
+loadRuntimeEnv()
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },

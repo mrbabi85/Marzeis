@@ -9,11 +9,12 @@ import { Announcement } from '@/components/store/announcement'
 import { useCart } from '@/components/store/cart-context'
 import { SearchOverlay } from '@/components/store/search-overlay'
 import { IconArrowRight, IconArrowUpRight, IconBag, IconClose, IconInstagram, IconMenu, IconSearch, IconTikTok, IconWhatsApp } from '@/components/ui/icons'
+import type { Department } from '@/lib/departments'
 import { cn, formatMoney, pad2, whatsappLink } from '@/lib/utils'
 
-export type NavCategory = { name: string; slug: string; department: 'bedding' | 'perfume'; count: number }
+export type NavCategory = { name: string; slug: string; department: Department; count: number }
 export type MegaFeature = { name: string; slug: string; image: string | null; price: number; tagline: string; hasVariants: boolean }
-type Dept = 'bedding' | 'perfume'
+type Dept = Department
 
 type HeaderProps = {
   categories: NavCategory[]
@@ -27,6 +28,7 @@ type HeaderProps = {
 const DEPTS: { key: Dept; label: string; href: string; blurb: string }[] = [
   { key: 'bedding', label: 'Bedding', href: '/shop/bedding', blurb: 'Mulberry silk, 800-thread sateen and stonewashed linen — engineered for deeper sleep.' },
   { key: 'perfume', label: 'Perfume', href: '/shop/perfume', blurb: 'Extraits, eaux de parfum, pillow mists and home fragrance, built in three movements.' },
+  { key: 'chai', label: 'Chai', href: '/shop/chai', blurb: 'Spiced and loose-leaf chai blends, steeped slowly — the house ritual for the hours before and after rest.' },
 ]
 
 const navLink = 'flex h-10 items-center rounded-full px-4 text-[0.7rem] tracking-[0.22em] uppercase transition-colors hover:bg-body/[0.05]'
@@ -167,7 +169,7 @@ export function Header({ categories, features, announcement, whatsappNumber, ins
                     New In
                   </Link>
                 </li>
-                <li>
+                <li className="hidden xl:block">
                   <Link href="/journal" onMouseEnter={scheduleClose} className={cn(navLink, pathname.startsWith('/journal') && 'bg-body/[0.06]')}>
                     Journal
                   </Link>
@@ -241,6 +243,23 @@ export function Header({ categories, features, announcement, whatsappNumber, ins
                         Shop all {d.label.toLowerCase()} <IconArrowRight size={14} />
                       </Link>
                     </div>
+                    {features[d.key].length === 0 && (
+                      <div className="panel-silver frame-plum col-span-2 flex flex-col justify-center rounded-2xl px-9 py-10">
+                        <p className="eyebrow text-plum-700">Coming soon</p>
+                        <p className="font-display mt-4 max-w-md text-[2rem] leading-[1.05]">
+                          The {d.label.toLowerCase()} collection is being <em className="text-chrome-dark">composed</em>.
+                        </p>
+                        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+                          Ask our concierge to be the first to know when it arrives.
+                        </p>
+                        <Link
+                          href="/contact"
+                          className="mt-6 inline-flex items-center gap-2 self-start text-[0.68rem] tracking-[0.22em] text-silver-700 uppercase transition hover:text-plum-700"
+                        >
+                          Contact the atelier <IconArrowRight size={14} />
+                        </Link>
+                      </div>
+                    )}
                     {features[d.key].map((f) => (
                       <Link key={f.slug} href={`/product/${f.slug}`} className="group/f block">
                         <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-pearl-2">
@@ -312,6 +331,7 @@ function MobileMenu({
   const primary = [
     { label: 'Bedding', href: '/shop/bedding', dept: 'bedding' as Dept },
     { label: 'Perfume', href: '/shop/perfume', dept: 'perfume' as Dept },
+    { label: 'Chai', href: '/shop/chai', dept: 'chai' as Dept },
     { label: 'New In', href: '/shop?sort=new' },
     { label: 'Journal', href: '/journal' },
     { label: 'Our Story', href: '/about' },
@@ -398,7 +418,7 @@ function MobileMenu({
               </a>
             )}
             <div className="flex items-center justify-between text-silver-600">
-              <span className="eyebrow">Bedding &amp; Parfums</span>
+              <span className="eyebrow">Beddings · Perfume · Chai</span>
               <div className="flex gap-1">
                 {instagram && (
                   <a href={instagram} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="Instagram">

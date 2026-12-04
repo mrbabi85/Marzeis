@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ProductCard } from '@/components/store/product-card'
 import { IconGrid, IconLayers } from '@/components/ui/icons'
+import { DEPARTMENT_LABELS, DEPARTMENTS, isDepartment, type Department } from '@/lib/departments'
 import type { ProductCardData } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 
-type Dept = 'bedding' | 'perfume'
+type Dept = Department
 type Sort = 'featured' | 'new' | 'price-asc' | 'price-desc'
 
 const SORTS: { value: Sort; label: string }[] = [
@@ -42,8 +43,8 @@ export function ShopExplorer({
     const s = params.get('sort') as Sort | null
     if (s && SORTS.some((o) => o.value === s)) setSort(s)
     if (!lockDepartment) {
-      const d = params.get('department') as Dept | null
-      if (d === 'bedding' || d === 'perfume') setDept(d)
+      const d = params.get('department')
+      if (isDepartment(d)) setDept(d)
     }
     const c = params.get('category')
     if (c) setCat(c)
@@ -80,11 +81,7 @@ export function ShopExplorer({
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {!lockDepartment && (
               <>
-                {[
-                  { label: 'All', value: null },
-                  { label: 'Bedding', value: 'bedding' as Dept },
-                  { label: 'Perfume', value: 'perfume' as Dept },
-                ].map((o) => (
+                {[{ label: 'All', value: null as Dept | null }, ...DEPARTMENTS.map((d) => ({ label: DEPARTMENT_LABELS[d], value: d as Dept | null }))].map((o) => (
                   <button
                     key={o.label}
                     type="button"
@@ -167,13 +164,29 @@ export function ShopExplorer({
       </div>
 
       {list.length === 0 ? (
-        <div className="py-24 text-center">
-          <p className="font-display text-3xl">Nothing here — yet.</p>
-          <p className="mt-3 text-muted">Try another category, or explore everything.</p>
-          <Link href="/shop" className="btn btn-chrome mt-8">
-            <span>View all</span>
-          </Link>
-        </div>
+        dept && !products.some((p) => p.department === dept) ? (
+          <div className="py-24 text-center">
+            <p className="eyebrow text-plum-600">Coming soon</p>
+            <p className="font-display mt-4 text-3xl">The {DEPARTMENT_LABELS[dept].toLowerCase()} collection is being composed.</p>
+            <p className="mt-3 text-muted">Ask our concierge to be the first to know when it arrives.</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/contact" className="btn btn-gloss">
+                <span>Contact the atelier</span>
+              </Link>
+              <Link href="/shop" className="btn btn-chrome">
+                <span>View all</span>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="py-24 text-center">
+            <p className="font-display text-3xl">Nothing here — yet.</p>
+            <p className="mt-3 text-muted">Try another category, or explore everything.</p>
+            <Link href="/shop" className="btn btn-chrome mt-8">
+              <span>View all</span>
+            </Link>
+          </div>
+        )
       ) : (
         <ul
           key={filterKey}

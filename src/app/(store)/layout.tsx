@@ -7,6 +7,7 @@ import { RevealObserver } from '@/components/store/reveal-observer'
 import { RouteVeil } from '@/components/store/route-veil'
 import { WhatsAppConcierge } from '@/components/store/whatsapp'
 import { getAnnouncement, getHomeContent, getSettings } from '@/lib/content'
+import { DEPARTMENTS, type Department } from '@/lib/departments'
 import { getCatalog, getCategories } from '@/lib/queries'
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +26,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     .map((c) => ({ name: c.name, slug: c.slug, department: c.department, count: counts.get(c.slug) ?? 0 }))
     .filter((c) => c.count > 0)
 
-  const features = (department: 'bedding' | 'perfume'): MegaFeature[] =>
+  const features = (department: Department): MegaFeature[] =>
     catalog
       .filter((p) => p.department === department)
       .sort((a, b) => Number(b.featured) - Number(a.featured))
@@ -51,7 +52,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <RouteVeil />
       <Header
         categories={navCategories}
-        features={{ bedding: features('bedding'), perfume: features('perfume') }}
+        features={Object.fromEntries(DEPARTMENTS.map((d) => [d, features(d)])) as Record<Department, MegaFeature[]>}
         announcement={announcement.enabled ? announcement.messages.filter(Boolean) : []}
         whatsappNumber={settings.whatsappNumber}
         instagram={settings.social.instagram}

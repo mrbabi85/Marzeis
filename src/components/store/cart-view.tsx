@@ -17,7 +17,7 @@ export function CartView() {
       <div className="mx-auto max-w-lg py-20 text-center">
         <Mark tone="ink" className="mx-auto h-16 w-auto" />
         <h2 className="font-display mt-8 text-4xl">Your bag is waiting</h2>
-        <p className="mt-3 text-muted">Begin with silk for the bedroom, or a scent for the evening.</p>
+        <p className="mt-3 text-muted">Begin with silk for the bedroom, a scent for the evening, or chai for the quiet hours.</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link href="/shop/bedding" className="btn btn-gloss">
             <span>Shop bedding</span>
@@ -26,6 +26,9 @@ export function CartView() {
             <span>Shop perfume</span>
           </Link>
         </div>
+        <Link href="/shop/chai" className="link-underline mt-5 inline-block text-xs tracking-[0.18em] text-silver-700 uppercase">
+          Discover chai
+        </Link>
       </div>
     )
   }

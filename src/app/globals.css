@@ -10,19 +10,19 @@
   --color-ink-3: #1a1127;
   --color-ink-4: #251a36;
 
-  --color-plum-950: #160b25;
-  --color-plum-900: #221139;
-  --color-plum-800: #331a56;
-  --color-plum-700: #482878;
-  --color-plum-600: #6236a3;
-  --color-plum-500: #7f4fcf;
-  --color-plum-400: #a07ce6;
-  --color-plum-300: #c2a9f3;
-  --color-plum-200: #dccdf9;
-  --color-plum-100: #eee6fd;
-  --color-plum-50: #f7f3fe;
+  --color-plum-950: #110b3a;
+  --color-plum-900: #1a1258;
+  --color-plum-800: #24187c;
+  --color-plum-700: #3622a6;
+  --color-plum-600: #4a36c0;
+  --color-plum-500: #6655dc;
+  --color-plum-400: #8c7fec;
+  --color-plum-300: #b4abf6;
+  --color-plum-200: #d4cefb;
+  --color-plum-100: #eae7fe;
+  --color-plum-50: #f5f4ff;
 
-  --color-brand: #4d3867;
+  --color-brand: #3622a6;
   --color-sage: #6b8a72;
 
   --color-pearl: #f4f5f8;
@@ -220,7 +220,7 @@
   }
 
   .text-chrome-dark em {
-    background-image: linear-gradient(180deg, #a57cf0 0%, #6236a3 44%, #3a1a72 58%, #8a5be0 100%);
+    background-image: linear-gradient(180deg, #8b7ff0 0%, #4a36c0 44%, #261a86 58%, #6a5ae0 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -228,14 +228,14 @@
   }
 
   .text-amethyst {
-    background-image: linear-gradient(180deg, #cdb4ff 0%, #9d72ea 32%, #6e40c0 52%, #e2d4ff 70%, #a684f0 100%);
+    background-image: linear-gradient(180deg, #c8c1ff 0%, #8a7df0 32%, #5040cc 52%, #dcd8ff 70%, #9a8ef3 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .em-amethyst em {
-    background-image: linear-gradient(180deg, #8a5ad8 0%, #53308f 46%, #321a5a 58%, #7a52c4 100%);
+    background-image: linear-gradient(180deg, #6c5ede 0%, #3826a6 46%, #21156c 58%, #5a4ace 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -243,7 +243,7 @@
   }
 
   .text-amethyst-deep {
-    background-image: linear-gradient(180deg, #7e52cc 0%, #4d2d85 46%, #2e1752 58%, #6a45b4 100%);
+    background-image: linear-gradient(180deg, #6356d6 0%, #31239a 46%, #1d1362 58%, #5042c2 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -329,12 +329,12 @@
     color: #fff;
     background:
       radial-gradient(120% 120% at 50% -30%, rgba(222, 204, 255, 0.95) 0%, rgba(222, 204, 255, 0) 46%),
-      linear-gradient(180deg, #8f62e6 0%, #6a3cc0 47%, #3f1d7a 53%, #5a31a8 100%);
+      linear-gradient(180deg, #7a6ee8 0%, #4a38c8 47%, #2a1b8c 53%, #3c2bb0 100%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.6),
       inset 0 -2px 6px rgba(20, 5, 45, 0.45),
       inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-      0 14px 34px -14px rgba(122, 69, 216, 0.9),
+      0 14px 34px -14px rgba(88, 72, 214, 0.9),
       0 2px 6px -2px rgba(20, 8, 40, 0.5);
   }
 
@@ -343,7 +343,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.7),
       inset 0 -2px 6px rgba(20, 5, 45, 0.45),
       inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-      0 20px 50px -14px rgba(140, 90, 240, 1),
+      0 20px 50px -14px rgba(104, 92, 236, 1),
       0 2px 6px -2px rgba(20, 8, 40, 0.5);
     transform: translateY(-1px);
   }
@@ -354,7 +354,7 @@
     border: 1.5px solid transparent;
     background:
       linear-gradient(180deg, #ffffff 0%, #eef0f3 38%, #c6c9d1 50%, #e2e4e9 68%, #fbfbfc 100%) padding-box,
-      linear-gradient(135deg, #e3d5ff 0%, #9a6ee8 26%, #4a2a7d 52%, #a07ce6 78%, #efe6ff 100%) border-box;
+      linear-gradient(135deg, #dedbff 0%, #887cec 26%, #33229a 52%, #8c7fec 78%, #eceaff 100%) border-box;
     box-shadow:
       inset 0 1px 0 #fff,
       inset 0 -1px 0 rgba(23, 18, 31, 0.1),
@@ -366,7 +366,7 @@
     box-shadow:
       inset 0 1px 0 #fff,
       inset 0 -1px 0 rgba(23, 18, 31, 0.1),
-      0 18px 42px -16px rgba(98, 54, 163, 0.55);
+      0 18px 42px -16px rgba(74, 54, 192, 0.55);
   }
 
   .btn-glass {
@@ -498,7 +498,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1.5px;
-    background: linear-gradient(135deg, #e3d5ff 0%, #9a6ee8 22%, #4a2a7d 48%, #8a5be0 70%, #efe6ff 100%);
+    background: linear-gradient(135deg, #dedbff 0%, #887cec 22%, #33229a 48%, #6a5ae0 70%, #eceaff 100%);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -511,7 +511,7 @@
   /** Glossy purple hairline for section edges. */
   .rule-plum {
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #b18ef0 18%, #5a31a8 50%, #b18ef0 82%, transparent);
+    background: linear-gradient(90deg, transparent, #a29af2 18%, #3c2bb0 50%, #a29af2 82%, transparent);
   }
 
   /** Chrome hairline border drawn with a masked gradient — keeps the radius of its host. */
@@ -536,7 +536,7 @@
   }
 
   .ring-plum::before {
-    background: linear-gradient(140deg, rgba(194, 169, 243, 0.85), rgba(98, 54, 163, 0.1) 40%, rgba(194, 169, 243, 0.5) 65%, rgba(98, 54, 163, 0.1));
+    background: linear-gradient(140deg, rgba(180, 171, 246, 0.85), rgba(74, 54, 192, 0.1) 40%, rgba(180, 171, 246, 0.5) 65%, rgba(74, 54, 192, 0.1));
   }
 
   .grain {
@@ -1083,7 +1083,7 @@
   border-radius: 1.5rem;
   background:
     linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%) padding-box,
-    linear-gradient(135deg, #e6dbff 0%, #b18ff0 30%, #e0d3fb 58%, #a07ce6 82%, #f1eaff 100%) border-box;
+    linear-gradient(135deg, #e6dbff 0%, #b18ff0 30%, #e0d3fb 58%, #8c7fec 82%, #f1eaff 100%) border-box;
   box-shadow:
     inset 0 1px 0 #fff,
     0 1px 2px rgba(23, 18, 31, 0.04),

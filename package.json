@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:seed": "node --env-file=.env.local --experimental-strip-types scripts/seed.ts",
-    "admin:password": "node --env-file=.env.local --experimental-strip-types scripts/admin-password.ts"
+    "admin:password": "node --env-file=.env.local --experimental-strip-types scripts/admin-password.ts",
+    "db:add-chai": "node --env-file=.env.local --experimental-strip-types scripts/add-chai.ts",
+    "server:config": "node --experimental-strip-types scripts/server-config.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.1.0",

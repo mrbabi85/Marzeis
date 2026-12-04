@@ -44,7 +44,7 @@ export function Hero({ hero, featured, currency }: { hero: HeroContent; featured
         {/* side rails */}
         <div className="pointer-events-none absolute top-1/2 left-5 hidden -translate-y-1/2 flex-col items-center gap-4 text-silver-500 xl:flex">
           <span className="h-16 w-px bg-gradient-to-b from-transparent to-plum-400/60" />
-          <span className="eyebrow [writing-mode:vertical-rl]">Bedding · Parfums · Rituals</span>
+          <span className="eyebrow [writing-mode:vertical-rl]">Beddings · Perfume · Chai</span>
         </div>
         <div className="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 xl:block">
           <span className="micro text-silver-500 [writing-mode:vertical-rl]">09°04′N — 07°29′E · Abuja</span>

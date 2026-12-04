@@ -71,7 +71,7 @@ export function ScentLibrary({ perfumes, currency }: { perfumes: ProductCardData
             <circle cx="50" cy="50" r="49.5" stroke="currentColor" strokeWidth="0.2" strokeDasharray="14 5 1 5" />
             <circle cx="50" cy="0.8" r="0.9" fill="currentColor" />
           </svg>
-          <div className="frame-plum absolute inset-[13%] overflow-hidden rounded-full bg-pearl-2 shadow-[0_40px_100px_-40px_rgba(98,54,163,0.55)]">
+          <div className="frame-plum absolute inset-[13%] overflow-hidden rounded-full bg-pearl-2 shadow-[0_40px_100px_-40px_rgba(74,54,192,0.55)]">
             {perfumes.map((item, i) => {
               const img = item.media.find((m) => m.type === 'image')?.url
               return img ? (
